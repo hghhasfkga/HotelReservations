@@ -1,0 +1,42 @@
+﻿@{
+    ViewData["Title"] = "Accueil";
+    var roomTypes = (IEnumerable<RoomTypeDto>)ViewBag.RoomTypes;
+}
+
+<div class="p-5 mb-4 rounded-3 hero">
+    <div class="container-fluid py-4">
+        <h1 class="display-5 fw-bold">Bienvenue à l'Hôtel Reservation</h1>
+        <p class="col-md-8 fs-5">Réservez votre chambre en quelques clics, recevez votre bon de réservation PDF avec QR Code par email.</p>
+        <div class="d-flex gap-2">
+            <a asp-controller="Rooms" asp-action="Availability" class="btn btn-light btn-lg">Voir les disponibilités</a>
+            <a asp-controller="Account" asp-action="Register" class="btn btn-outline-light btn-lg">Créer un compte</a>
+        </div>
+    </div>
+</div>
+
+<h2>Nos types de chambres</h2>
+<p class="text-muted">@ViewBag.AvailableRooms chambre(s) actuellement disponible(s).</p>
+
+<div class="row">
+    @foreach (var type in roomTypes)
+    {
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                @if (!string.IsNullOrWhiteSpace(type.Images.FirstOrDefault()?.Url))
+                {
+                    <img src="@type.Images.First().Url" class="card-img-top" alt="@type.Name" />
+                }
+                else
+                {
+                    <div class="card-img-top room-placeholder">@type.Name</div>
+                }
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title">@type.Name</h5>
+                    <p class="card-text text-muted">@type.Description</p>
+                    <p class="card-text"><strong>@type.BasePrice.ToString("0.00") MAD</strong> / nuit · @type.Capacity pers.</p>
+                    <a asp-controller="Rooms" asp-action="Details" asp-route-id="@type.Id" class="btn btn-outline-primary mt-auto">Détails</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>

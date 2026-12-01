@@ -1,0 +1,145 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using HotelReservation.Application.Common;
+using HotelReservation.Application.Dtos;
+using HotelReservation.Application.Interfaces;
+using System.Collections.ObjectModel;
+using System.Windows;
+
+namespace HotelReservation.Desktop.ViewModels;
+
+public sealed partial class ClientsViewModel : ObservableObject
+{
+    private readonly IClientService _clients;
+
+    [ObservableProperty] private ObservableCollection<ClientDto> clients = new();
+    [ObservableProperty] private ClientDto? selectedClient;
+    [ObservableProperty] private string search = string.Empty;
+    [ObservableProperty] private int page = 1;
+    [ObservableProperty] private int totalPages = 1;
+    [ObservableProperty] private string status = string.Empty;
+    [ObservableProperty] private int editingId;
+    [ObservableProperty] private string firstName = string.Empty;
+    [ObservableProperty] private string lastName = string.Empty;
+    [ObservableProperty] private string email = string.Empty;
+    [ObservableProperty] private string phone = string.Empty;
+    [ObservableProperty] private string identityNumber = string.Empty;
+    [ObservableProperty] private string address = string.Empty;
+    [ObservableProperty] private string city = string.Empty;
+
+    public ClientsViewModel(IClientService clients)
+    {
+        _clients = clients;
+        _ = LoadAsync();
+    }
+
+    partial void OnSearchChanged(string value) => _ = LoadAsync();
+
+    [RelayCommand]
+    private async Task LoadAsync()
+    {
+        try
+        {
+            var result = await _clients.GetAllAsync(new PagedQuery { Page = Page, PageSize = 12, Search = Search, SortBy = "name" });
+            Clients = new ObservableCollection<ClientDto>(result.Items);
+            TotalPages = Math.Max(1, result.TotalPages);
+            Status = $"{result.TotalCount} client(s)";
+        }
+        catch (Exception exception)
+        {
+            Status = exception.Message;
+        }
+    }
+
+    [RelayCommand]
+    private void Edit()
+    {
+        if (SelectedClient is null)
+        {
+            return;
+        }
+
+        EditingId = SelectedClient.Id;
+        FirstName = SelectedClient.FirstName;
+        LastName = SelectedClient.LastName;
+        Email = SelectedClient.Email;
+        Phone = SelectedClient.Phone;
+        IdentityNumber = SelectedClient.IdentityNumber ?? string.Empty;
+        Address = SelectedClient.Address ?? string.Empty;
+        City = SelectedClient.City ?? string.Empty;
+    }
+
+    [RelayCommand]
+    private void New()
+    {
+        EditingId = 0;
+        FirstName = LastName = Email = Phone = IdentityNumber = Address = City = string.Empty;
+    }
+
+    [RelayCommand]
+    private async Task SaveAsync()
+    {
+        try
+        {
+            if (EditingId == 0)
+            {
+                await _clients.CreateAsync(new CreateClientRequest(FirstName, LastName, Email, Phone, IdentityNumber, Address, City));
+                Status = "Client créé.";
+            }
+            else
+            {
+                await _clients.UpdateAsync(EditingId, new UpdateClientRequest(FirstName, LastName, Email, Phone, IdentityNumber, Address, City));
+                Status = "Client mis à jour.";
+            }
+
+            New();
+            await LoadAsync();
+        }
+        catch (Exception exception)
+        {
+            Status = exception.Message;
+            MessageBox.Show(exception.Message, "Clients", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    [RelayCommand]
+    private async Task DeleteAsync()
+    {
+        if (SelectedClient is null ||
+            MessageBox.Show($"Supprimer {SelectedClient.FullName} ?", "Clients", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+        {
+            return;
+        }
+
+        try
+        {
+            await _clients.DeleteAsync(SelectedClient.Id);
+            Status = "Client supprimé.";
+            await LoadAsync();
+        }
+        catch (Exception exception)
+        {
+            MessageBox.Show(exception.Message, "Clients", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    [RelayCommand]
+    private async Task NextPageAsync()
+    {
+        if (Page < TotalPages)
+        {
+            Page++;
+            await LoadAsync();
+        }
+    }
+
+    [RelayCommand]
+    private async Task PreviousPageAsync()
+    {
+        if (Page > 1)
+        {
+            Page--;
+            await LoadAsync();
+        }
+    }
+}

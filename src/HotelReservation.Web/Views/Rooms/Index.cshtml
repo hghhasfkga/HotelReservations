@@ -1,0 +1,50 @@
+@model PagedResult<RoomTypeDto>
+@{
+    ViewData["Title"] = "Nos chambres";
+}
+
+<h1>Nos chambres</h1>
+
+<form method="get" class="row g-2 mb-4">
+    <div class="col-md-8">
+        <input type="text" name="Search" value="@Context.Request.Query["Search"]" class="form-control" placeholder="Rechercher un type de chambre..." />
+    </div>
+    <div class="col-md-4">
+        <button type="submit" class="btn btn-primary w-100">Rechercher</button>
+    </div>
+</form>
+
+<div class="row">
+    @foreach (var type in Model.Items)
+    {
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                @if (!string.IsNullOrWhiteSpace(type.Images.FirstOrDefault()?.Url))
+                {
+                    <img src="@type.Images.First().Url" class="card-img-top" alt="@type.Name" />
+                }
+                <div class="card-body">
+                    <h5 class="card-title">@type.Name</h5>
+                    <p class="card-text">@type.Description</p>
+                    <p><strong>@type.BasePrice.ToString("0.00") MAD</strong> / nuit</p>
+                    <a asp-action="Details" asp-route-id="@type.Id" class="btn btn-sm btn-outline-primary">Détails</a>
+                    <a asp-action="Availability" class="btn btn-sm btn-primary">Réserver</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<nav>
+    <ul class="pagination">
+        @if (Model.HasPrevious)
+        {
+            <li class="page-item"><a class="page-link" asp-action="Index" asp-route-page="@(Model.Page - 1)" asp-route-search="@Context.Request.Query["Search"]">Précédent</a></li>
+        }
+        <li class="page-item disabled"><span class="page-link">Page @Model.Page / @Math.Max(1, Model.TotalPages)</span></li>
+        @if (Model.HasNext)
+        {
+            <li class="page-item"><a class="page-link" asp-action="Index" asp-route-page="@(Model.Page + 1)" asp-route-search="@Context.Request.Query["Search"]">Suivant</a></li>
+        }
+    </ul>
+</nav>

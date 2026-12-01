@@ -1,0 +1,70 @@
+<UserControl x:Class="HotelReservation.Desktop.Views.AlertsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <DockPanel Grid.Row="0" Margin="0,0,0,8">
+            <TextBlock Text="Alertes &amp; notifications" Style="{StaticResource PageTitle}" DockPanel.Dock="Left"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <CheckBox IsChecked="{Binding UnreadOnly}" Content="Non lues uniquement"
+                          VerticalAlignment="Center" Margin="0,0,12,0"/>
+                <Button Content="Actualiser" Command="{Binding LoadCommand}" Style="{StaticResource SecondaryButton}"/>
+                <Button Content="Tout marquer comme lu" Command="{Binding MarkAllAsReadCommand}"
+                        Style="{StaticResource PrimaryButton}"/>
+            </StackPanel>
+        </DockPanel>
+
+        <Border Grid.Row="1" Style="{StaticResource Card}">
+            <DataGrid ItemsSource="{Binding Alerts}" SelectedItem="{Binding SelectedAlert}">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="N°" Binding="{Binding Id}" Width="50"/>
+                    <DataGridTextColumn Header="Titre" Binding="{Binding Title}" Width="180"/>
+                    <DataGridTextColumn Header="Message" Binding="{Binding Message}" Width="*"/>
+                    <DataGridTextColumn Header="Niveau" Binding="{Binding Level}" Width="100"/>
+                    <DataGridCheckBoxColumn Header="Lue" Binding="{Binding IsRead}" Width="60"/>
+                    <DataGridTextColumn Header="Date" Binding="{Binding CreatedAt, StringFormat=g}" Width="150"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+
+        <Border Grid.Row="2" Style="{StaticResource Card}" Margin="0,0,0,8">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <TextBlock Text="Créer une alerte" Style="{StaticResource SectionTitle}"/>
+
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2*"/>
+                        <ColumnDefinition Width="3*"/>
+                        <ColumnDefinition Width="140"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox Grid.Column="0" Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" Height="30"
+                             Margin="0,0,8,8" VerticalContentAlignment="Center" ToolTip="Titre"/>
+                    <TextBox Grid.Column="1" Text="{Binding Message, UpdateSourceTrigger=PropertyChanged}" Height="30"
+                             Margin="0,0,8,8" VerticalContentAlignment="Center" ToolTip="Message"/>
+                    <ComboBox Grid.Column="2" ItemsSource="{Binding Levels}" SelectedItem="{Binding Level}"
+                              Height="30" Margin="0,0,0,8"/>
+                </Grid>
+
+                <StackPanel Grid.Row="2" Orientation="Horizontal">
+                    <Button Content="Créer" Command="{Binding CreateCommand}" Style="{StaticResource PrimaryButton}"/>
+                    <Button Content="Marquer comme lue" Command="{Binding MarkAsReadCommand}"
+                            Style="{StaticResource SecondaryButton}"/>
+                    <Button Content="Supprimer" Command="{Binding DeleteCommand}" Style="{StaticResource DangerButton}"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <TextBlock Grid.Row="3" Text="{Binding Status}" Foreground="#64748B"/>
+    </Grid>
+</UserControl>

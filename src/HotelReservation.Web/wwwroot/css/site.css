@@ -1,0 +1,28 @@
+.hero {
+    background: linear-gradient(120deg, #0d6efd, #0dcaf0);
+    color: white;
+}
+
+.room-placeholder {
+    height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #e9ecef, #ced4da);
+    color: #495057;
+    font-weight: 600;
+    font-size: 1.2rem;
+}
+
+.card-img-top {
+    height: 180px;
+    object-fit: cover;
+}
+
+.table th {
+    width: 180px;
+}
+
+.footer {
+    font-size: 0.9rem;
+}

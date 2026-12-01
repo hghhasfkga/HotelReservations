@@ -1,0 +1,53 @@
+@model PagedResult<ReservationDto>
+@{
+    ViewData["Title"] = "Mes réservations";
+}
+
+<h1>Mes réservations</h1>
+
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-warning">@error</div>
+}
+
+<table class="table table-striped">
+    <thead>
+        <tr><th>Référence</th><th>Chambre</th><th>Arrivée</th><th>Départ</th><th>Montant</th><th>Statut</th><th></th></tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model.Items)
+        {
+            <tr>
+                <td>@item.Code</td>
+                <td>@item.RoomNumber (@item.RoomTypeName)</td>
+                <td>@item.CheckIn.ToString("dd/MM/yyyy")</td>
+                <td>@item.CheckOut.ToString("dd/MM/yyyy")</td>
+                <td>@item.TotalAmount.ToString("0.00") MAD</td>
+                <td><span class="badge bg-secondary">@item.Status</span></td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-primary">Détails</a>
+                    @if (item.Status == ReservationStatus.Pending || item.Status == ReservationStatus.Confirmed)
+                    {
+                        <form asp-action="Cancel" asp-route-id="@item.Id" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Annuler</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<nav>
+    <ul class="pagination">
+        @if (Model.HasPrevious)
+        {
+            <li class="page-item"><a class="page-link" asp-action="Mine" asp-route-page="@(Model.Page - 1)">Précédent</a></li>
+        }
+        <li class="page-item disabled"><span class="page-link">Page @Model.Page / @Math.Max(1, Model.TotalPages)</span></li>
+        @if (Model.HasNext)
+        {
+            <li class="page-item"><a class="page-link" asp-action="Mine" asp-route-page="@(Model.Page + 1)">Suivant</a></li>
+        }
+    </ul>
+</nav>

@@ -1,0 +1,35 @@
+# Build results
+**/bin/
+**/obj/
+**/out/
+**/TestResults/
+
+# Visual Studio / Rider
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Logs
+**/logs/
+*.log
+
+# Local configuration overrides
+**/appsettings.Development.json
+**/appsettings.Local.json
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# NuGet
+*.nupkg
+.nuget/
+packages/
+
+# PowerPoint temporary files
+~$*.pptx

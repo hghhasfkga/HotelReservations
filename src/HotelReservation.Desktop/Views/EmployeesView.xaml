@@ -1,0 +1,83 @@
+<UserControl x:Class="HotelReservation.Desktop.Views.EmployeesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <DockPanel Grid.Row="0" Margin="0,0,0,8">
+            <TextBlock Text="Employés &amp; utilisateurs" Style="{StaticResource PageTitle}" DockPanel.Dock="Left"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Actualiser" Command="{Binding LoadCommand}" Style="{StaticResource SecondaryButton}"/>
+                <Button Content="Nouveau" Command="{Binding NewCommand}" Style="{StaticResource PrimaryButton}"/>
+            </StackPanel>
+        </DockPanel>
+
+        <Border Grid.Row="1" Style="{StaticResource Card}">
+            <DataGrid ItemsSource="{Binding Employees}" SelectedItem="{Binding SelectedEmployee}">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="N°" Binding="{Binding Id}" Width="50"/>
+                    <DataGridTextColumn Header="Prénom" Binding="{Binding FirstName}" Width="*"/>
+                    <DataGridTextColumn Header="Nom" Binding="{Binding LastName}" Width="*"/>
+                    <DataGridTextColumn Header="Poste" Binding="{Binding Position}" Width="160"/>
+                    <DataGridTextColumn Header="Téléphone" Binding="{Binding Phone}" Width="130"/>
+                    <DataGridCheckBoxColumn Header="Actif" Binding="{Binding IsActive}" Width="60"/>
+                    <DataGridTextColumn Header="Utilisateur" Binding="{Binding UserId}" Width="90"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+
+        <Border Grid.Row="2" Style="{StaticResource Card}" Margin="0,0,0,8">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <TextBlock Text="Fiche employé" Style="{StaticResource SectionTitle}"/>
+
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                        <TextBlock Text="Prénom" Foreground="#64748B" FontSize="12"/>
+                        <TextBox Text="{Binding FirstName, UpdateSourceTrigger=PropertyChanged}" Height="30"
+                                 VerticalContentAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Margin="0,0,10,0">
+                        <TextBlock Text="Nom" Foreground="#64748B" FontSize="12"/>
+                        <TextBox Text="{Binding LastName, UpdateSourceTrigger=PropertyChanged}" Height="30"
+                                 VerticalContentAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Margin="0,0,10,0">
+                        <TextBlock Text="Poste" Foreground="#64748B" FontSize="12"/>
+                        <TextBox Text="{Binding Position, UpdateSourceTrigger=PropertyChanged}" Height="30"
+                                 VerticalContentAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="3" Margin="0,0,0,0">
+                        <TextBlock Text="Téléphone" Foreground="#64748B" FontSize="12"/>
+                        <TextBox Text="{Binding Phone, UpdateSourceTrigger=PropertyChanged}" Height="30"
+                                 VerticalContentAlignment="Center"/>
+                    </StackPanel>
+                </Grid>
+
+                <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,12,0,0">
+                    <CheckBox IsChecked="{Binding IsActive}" Content="Actif" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                    <Button Content="Enregistrer" Command="{Binding SaveCommand}" Style="{StaticResource PrimaryButton}"/>
+                    <Button Content="Modifier la sélection" Command="{Binding EditCommand}" Style="{StaticResource SecondaryButton}"/>
+                    <Button Content="Supprimer" Command="{Binding DeleteCommand}" Style="{StaticResource DangerButton}"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <TextBlock Grid.Row="3" Text="{Binding Status}" Foreground="#64748B"/>
+    </Grid>
+</UserControl>

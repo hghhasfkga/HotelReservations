@@ -1,0 +1,48 @@
+@model RoomTypeDto
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<h1>@Model.Name</h1>
+<p class="lead">@Model.Description</p>
+<ul>
+    <li>Capacité : @Model.Capacity personne(s)</li>
+    <li>Tarif de base : @Model.BasePrice.ToString("0.00") MAD / nuit</li>
+    @if (Model.SizeSqm.HasValue)
+    {
+        <li>Superficie : @Model.SizeSqm.Value M&sup2;</li>
+    }
+</ul>
+
+<div class="row">
+    @foreach (var image in Model.Images)
+    {
+        <div class="col-md-4 mb-3">
+            @if (!string.IsNullOrWhiteSpace(image.Url))
+            {
+                <img src="@image.Url" class="img-fluid rounded" alt="@image.Caption" />
+            }
+        </div>
+    }
+</div>
+
+@if (Model.SeasonalRates.Any())
+{
+    <h3>Tarifs saisonniers</h3>
+    <table class="table table-sm">
+        <thead><tr><th>Période</th><th>Du</th><th>Au</th><th>Prix</th></tr></thead>
+        <tbody>
+            @foreach (var rate in Model.SeasonalRates)
+            {
+                <tr>
+                    <td>@rate.Name</td>
+                    <td>@rate.StartDate.ToString("dd/MM/yyyy")</td>
+                    <td>@rate.EndDate.ToString("dd/MM/yyyy")</td>
+                    <td>@rate.Price.ToString("0.00") MAD</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<a asp-action="Availability" class="btn btn-primary">Vérifier la disponibilité</a>

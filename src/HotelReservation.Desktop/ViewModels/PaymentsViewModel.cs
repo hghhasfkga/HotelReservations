@@ -1,0 +1,242 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using HotelReservation.Application.Common;
+using HotelReservation.Application.Dtos;
+using HotelReservation.Application.Interfaces;
+using HotelReservation.Desktop.Models;
+using HotelReservation.Domain.Enums;
+using System.Collections.ObjectModel;
+using System.Windows;
+
+namespace HotelReservation.Desktop.ViewModels;
+
+public sealed partial class PaymentsViewModel : ObservableObject
+{
+    private readonly IPaymentService _payments;
+    private readonly IReservationService _reservations;
+
+    [ObservableProperty] private ObservableCollection<PaymentDto> payments = new();
+    [ObservableProperty] private ObservableCollection<ReservationDto> reservations = new();
+    [ObservableProperty] private ObservableCollection<FilterOption<int>> reservationOptions = new();
+
+    [ObservableProperty] private PaymentDto? selectedPayment;
+    [ObservableProperty] private ReservationDto? selectedReservation;
+    [ObservableProperty] private FilterOption<int>? selectedReservationFilter;
+
+    [ObservableProperty] private string search = string.Empty;
+    [ObservableProperty] private int page = 1;
+    [ObservableProperty] private int totalPages = 1;
+    [ObservableProperty] private string status = string.Empty;
+
+    [ObservableProperty] private decimal amount;
+    [ObservableProperty] private PaymentMethod selectedPaymentMethod = PaymentMethod.Cash;
+    [ObservableProperty] private string? transactionReference;
+    [ObservableProperty] private string? paymentNotes;
+
+    public Array PaymentMethods { get; } = Enum.GetValues<PaymentMethod>();
+
+    public PaymentsViewModel(IPaymentService payments, IReservationService reservations)
+    {
+        _payments = payments;
+        _reservations = reservations;
+        _ = LoadReservationsAsync();
+        _ = LoadAsync();
+    }
+
+    partial void OnSearchChanged(string value)
+    {
+        Page = 1;
+        _ = LoadAsync();
+    }
+
+    [RelayCommand]
+    private async Task LoadAsync()
+    {
+        try
+        {
+            var result = await _payments.GetAllAsync(
+                new PagedQuery
+                {
+                    Page = Page,
+                    PageSize = 20,
+                    Search = Search,
+                    SortBy = "created",
+                    Descending = true
+                },
+                SelectedReservationFilter?.Value);
+
+            Payments = new ObservableCollection<PaymentDto>(result.Items);
+            TotalPages = Math.Max(1, result.TotalPages);
+            Status = $"{result.TotalCount} paiement(s).";
+        }
+        catch (Exception exception)
+        {
+            ShowError(exception);
+        }
+    }
+
+    [RelayCommand]
+    private async Task RefreshAsync() => await LoadAsync();
+
+    [RelayCommand]
+    private void NewPayment()
+    {
+        SelectedPayment = null;
+        Amount = 0;
+        SelectedPaymentMethod = PaymentMethod.Cash;
+        TransactionReference = null;
+        PaymentNotes = null;
+        SelectedReservation = Reservations.FirstOrDefault();
+    }
+
+    [RelayCommand]
+    private async Task CreateAsync()
+    {
+        if (SelectedReservation is null || Amount <= 0)
+        {
+            Status = "Sélectionnez une réservation et saisissez un montant positif.";
+            return;
+        }
+
+        try
+        {
+            await _payments.CreateAsync(new PaymentRequest(
+                SelectedReservation.Id,
+                Amount,
+                SelectedPaymentMethod,
+                string.IsNullOrWhiteSpace(TransactionReference) ? null : TransactionReference.Trim(),
+                string.IsNullOrWhiteSpace(PaymentNotes) ? null : PaymentNotes.Trim()));
+
+            NewPayment();
+            await LoadAsync();
+            Status = "Paiement créé.";
+        }
+        catch (Exception exception)
+        {
+            ShowError(exception);
+        }
+    }
+
+    [RelayCommand]
+    private async Task MarkAsPaidAsync()
+    {
+        if (SelectedPayment is null)
+        {
+            return;
+        }
+
+        try
+        {
+            var reference = string.IsNullOrWhiteSpace(TransactionReference)
+                ? SelectedPayment.TransactionReference
+                : TransactionReference.Trim();
+            await _payments.MarkAsPaidAsync(SelectedPayment.Id, reference);
+            await LoadAsync();
+            Status = "Paiement marqué comme payé.";
+        }
+        catch (Exception exception)
+        {
+            ShowError(exception);
+        }
+    }
+
+    [RelayCommand]
+    private async Task RefundAsync()
+    {
+        if (SelectedPayment is null ||
+            MessageBox.Show($"Rembourser le paiement {SelectedPayment.Id} ?", "Paiements",
+                MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+        {
+            return;
+        }
+
+        try
+        {
+            await _payments.RefundAsync(SelectedPayment.Id);
+            await LoadAsync();
+            Status = "Paiement remboursé.";
+        }
+        catch (Exception exception)
+        {
+            ShowError(exception);
+        }
+    }
+
+    [RelayCommand]
+    private async Task DeleteAsync()
+    {
+        if (SelectedPayment is null ||
+            MessageBox.Show($"Supprimer le paiement {SelectedPayment.Id} ?", "Paiements",
+                MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+        {
+            return;
+        }
+
+        try
+        {
+            await _payments.DeleteAsync(SelectedPayment.Id);
+            await LoadAsync();
+            Status = "Paiement supprimé.";
+        }
+        catch (Exception exception)
+        {
+            ShowError(exception);
+        }
+    }
+
+    [RelayCommand]
+    private async Task NextPageAsync()
+    {
+        if (Page < TotalPages)
+        {
+            Page++;
+            await LoadAsync();
+        }
+    }
+
+    [RelayCommand]
+    private async Task PreviousPageAsync()
+    {
+        if (Page > 1)
+        {
+            Page--;
+            await LoadAsync();
+        }
+    }
+
+    private async Task LoadReservationsAsync()
+    {
+        try
+        {
+            var result = await _reservations.GetAllAsync(new ReservationQuery
+            {
+                Page = 1,
+                PageSize = 200,
+                SortBy = "created",
+                Descending = true
+            });
+
+            var previousId = SelectedReservationFilter?.Value;
+            Reservations = new ObservableCollection<ReservationDto>(result.Items);
+
+            var options = new List<FilterOption<int>> { new("Toutes les réservations", null) };
+            options.AddRange(Reservations.Select(x =>
+                new FilterOption<int>($"{x.Code} — {x.ClientName}", x.Id)));
+            ReservationOptions = new ObservableCollection<FilterOption<int>>(options);
+            SelectedReservationFilter = ReservationOptions.FirstOrDefault(x => x.Value == previousId)
+                                        ?? ReservationOptions.First();
+
+            if (SelectedReservation is null)
+            {
+                SelectedReservation = Reservations.FirstOrDefault();
+            }
+        }
+        catch (Exception exception)
+        {
+            ShowError(exception);
+        }
+    }
+
+    private static void ShowError(Exception exception)
+        => MessageBox.Show(exception.Message, "Paiements", MessageBoxButton.OK, MessageBoxImage.Warning);
+}

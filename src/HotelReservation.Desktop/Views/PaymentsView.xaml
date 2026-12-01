@@ -1,0 +1,105 @@
+<UserControl x:Class="HotelReservation.Desktop.Views.PaymentsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <DockPanel Grid.Row="0" Margin="0,0,0,8">
+            <TextBlock Text="Paiements" Style="{StaticResource PageTitle}" DockPanel.Dock="Left"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <TextBox Width="200" Height="30" VerticalContentAlignment="Center" Padding="6,4"
+                         Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" ToolTip="Code ou référence"/>
+                <ComboBox Width="260" Height="30" ItemsSource="{Binding ReservationOptions}"
+                          SelectedItem="{Binding SelectedReservationFilter}" DisplayMemberPath="Label"/>
+                <Button Content="Filtrer" Command="{Binding RefreshCommand}" Style="{StaticResource SecondaryButton}"/>
+            </StackPanel>
+        </DockPanel>
+
+        <Border Grid.Row="1" Style="{StaticResource Card}">
+            <DataGrid ItemsSource="{Binding Payments}" SelectedItem="{Binding SelectedPayment}">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="N°" Binding="{Binding Id}" Width="50"/>
+                    <DataGridTextColumn Header="Réservation" Binding="{Binding ReservationCode}" Width="160"/>
+                    <DataGridTextColumn Header="Montant" Binding="{Binding Amount, StringFormat=C2}" Width="110"/>
+                    <DataGridTextColumn Header="Moyen" Binding="{Binding Method}" Width="110"/>
+                    <DataGridTextColumn Header="Statut" Binding="{Binding Status}" Width="100"/>
+                    <DataGridTextColumn Header="Référence" Binding="{Binding TransactionReference}" Width="*"/>
+                    <DataGridTextColumn Header="Payé le" Binding="{Binding PaidAt, StringFormat=g}" Width="150"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+
+        <Border Grid.Row="2" Style="{StaticResource Card}" Margin="0,0,0,8">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <TextBlock Text="Nouveau paiement" Style="{StaticResource SectionTitle}"/>
+
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Margin="0,0,8,8">
+                        <TextBlock Text="Réservation" Foreground="#64748B" FontSize="12"/>
+                        <ComboBox ItemsSource="{Binding Reservations}" SelectedItem="{Binding SelectedReservation}" Height="30">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock>
+                                        <Run Text="{Binding Code}" FontWeight="Bold"/>
+                                        <Run Text=" — "/>
+                                        <Run Text="{Binding ClientName}"/>
+                                    </TextBlock>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Margin="0,0,8,8">
+                        <TextBlock Text="Montant" Foreground="#64748B" FontSize="12"/>
+                        <TextBox Text="{Binding Amount}" Height="30" VerticalContentAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Margin="0,0,8,8">
+                        <TextBlock Text="Moyen" Foreground="#64748B" FontSize="12"/>
+                        <ComboBox ItemsSource="{Binding PaymentMethods}" SelectedItem="{Binding SelectedPaymentMethod}"
+                                  Height="30"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="3" Margin="0,0,0,8">
+                        <TextBlock Text="Référence" Foreground="#64748B" FontSize="12"/>
+                        <TextBox Text="{Binding TransactionReference, UpdateSourceTrigger=PropertyChanged}" Height="30"
+                                 VerticalContentAlignment="Center"/>
+                    </StackPanel>
+                </Grid>
+
+                <StackPanel Grid.Row="2" Orientation="Horizontal">
+                    <TextBox Width="260" Text="{Binding PaymentNotes, UpdateSourceTrigger=PropertyChanged}" Height="30"
+                             Margin="0,0,8,8" VerticalContentAlignment="Center" ToolTip="Notes"/>
+                    <Button Content="Ajouter" Command="{Binding CreateCommand}" Style="{StaticResource PrimaryButton}"/>
+                    <Button Content="Réinitialiser" Command="{Binding NewPaymentCommand}" Style="{StaticResource SecondaryButton}"/>
+                    <Button Content="Marquer payé" Command="{Binding MarkAsPaidCommand}" Style="{StaticResource SecondaryButton}"/>
+                    <Button Content="Rembourser" Command="{Binding RefundCommand}" Style="{StaticResource SecondaryButton}"/>
+                    <Button Content="Supprimer" Command="{Binding DeleteCommand}" Style="{StaticResource DangerButton}"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <DockPanel Grid.Row="3">
+            <TextBlock Text="{Binding Status}" Foreground="#64748B" VerticalAlignment="Center"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="← Précédent" Command="{Binding PreviousPageCommand}" Style="{StaticResource SecondaryButton}"/>
+                <TextBlock Text="{Binding Page, StringFormat='Page {0}'}" VerticalAlignment="Center" Margin="6,0"/>
+                <TextBlock Text="{Binding TotalPages, StringFormat='/ {0}'}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                <Button Content="Suivant →" Command="{Binding NextPageCommand}" Style="{StaticResource SecondaryButton}"/>
+            </StackPanel>
+        </DockPanel>
+    </Grid>
+</UserControl>

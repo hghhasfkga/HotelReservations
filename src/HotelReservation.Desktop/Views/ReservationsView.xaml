@@ -1,0 +1,217 @@
+<UserControl x:Class="HotelReservation.Desktop.Views.ReservationsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <DockPanel Grid.Row="0" Margin="0,0,0,8">
+            <TextBlock Text="Réservations" Style="{StaticResource PageTitle}" DockPanel.Dock="Left"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <TextBox Width="160" Height="30" VerticalContentAlignment="Center" Padding="6,4"
+                         Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" ToolTip="Code, client ou chambre"/>
+                <ComboBox Width="150" Height="30" ItemsSource="{Binding StatusOptions}"
+                          SelectedItem="{Binding SelectedStatusOption}" DisplayMemberPath="Label"/>
+                <DatePicker Width="130" Height="30" SelectedDate="{Binding FromFilter}" ToolTip="Arrivée à partir du"/>
+                <DatePicker Width="130" Height="30" SelectedDate="{Binding ToFilter}" ToolTip="Arrivée jusqu'au"/>
+                <Button Content="Filtrer" Command="{Binding RefreshCommand}" Style="{StaticResource SecondaryButton}"/>
+            </StackPanel>
+        </DockPanel>
+
+        <TabControl Grid.Row="1">
+            <TabItem Header="Liste &amp; actions">
+                <Grid Margin="0,8,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <Border Style="{StaticResource Card}">
+                        <DataGrid ItemsSource="{Binding Reservations}" SelectedItem="{Binding SelectedReservation}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Code" Binding="{Binding Code}" Width="150"/>
+                                <DataGridTextColumn Header="Client" Binding="{Binding ClientName}" Width="*"/>
+                                <DataGridTextColumn Header="Chambre" Binding="{Binding RoomNumber}" Width="80"/>
+                                <DataGridTextColumn Header="Arrivée" Binding="{Binding CheckIn, StringFormat=d}" Width="100"/>
+                                <DataGridTextColumn Header="Départ" Binding="{Binding CheckOut, StringFormat=d}" Width="100"/>
+                                <DataGridTextColumn Header="Statut" Binding="{Binding Status}" Width="100"/>
+                                <DataGridTextColumn Header="Montant" Binding="{Binding TotalAmount, StringFormat=C2}" Width="100"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+
+                    <WrapPanel Grid.Row="1">
+                        <Button Content="Détails / QR" Command="{Binding OpenDetailsCommand}" Style="{StaticResource PrimaryButton}"/>
+                        <Button Content="Confirmer" Command="{Binding ConfirmCommand}" Style="{StaticResource SecondaryButton}"/>
+                        <Button Content="Check-in" Command="{Binding CheckInCommand}" Style="{StaticResource SecondaryButton}"/>
+                        <Button Content="Check-out" Command="{Binding CheckOutCommand}" Style="{StaticResource SecondaryButton}"/>
+                        <Button Content="Annuler" Command="{Binding CancelCommand}" Style="{StaticResource DangerButton}"/>
+                        <Button Content="Supprimer" Command="{Binding DeleteCommand}" Style="{StaticResource DangerButton}"/>
+                        <Button Content="PDF" Command="{Binding SavePdfCommand}" Style="{StaticResource SecondaryButton}"/>
+                        <Button Content="QR Code" Command="{Binding SaveQrCommand}" Style="{StaticResource SecondaryButton}"/>
+                        <Button Content="Envoyer e-mail" Command="{Binding SendEmailCommand}" Style="{StaticResource SecondaryButton}"/>
+                        <Button Content="Exporter" Command="{Binding ExportCommand}" Style="{StaticResource SecondaryButton}"/>
+                        <Button Content="Importer" Command="{Binding ImportCommand}" Style="{StaticResource SecondaryButton}"/>
+                        <Button Content="Purger les expirées" Command="{Binding MarkExpiredCommand}" Style="{StaticResource SecondaryButton}"/>
+                    </WrapPanel>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Nouvelle réservation">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <Border Style="{StaticResource Card}" Margin="0,8,0,0">
+                        <StackPanel>
+                            <TextBlock Text="1. Client et période" Style="{StaticResource SectionTitle}"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="2*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,8,8">
+                                    <TextBlock Text="Client" Foreground="#64748B" FontSize="12"/>
+                                    <ComboBox ItemsSource="{Binding Clients}" SelectedItem="{Binding SelectedClient}"
+                                              DisplayMemberPath="FullName" Height="30"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Margin="0,0,8,8">
+                                    <TextBlock Text="Arrivée" Foreground="#64748B" FontSize="12"/>
+                                    <DatePicker SelectedDate="{Binding CheckIn}" Height="30"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Margin="0,0,8,8">
+                                    <TextBlock Text="Départ" Foreground="#64748B" FontSize="12"/>
+                                    <DatePicker SelectedDate="{Binding CheckOut}" Height="30"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="3" Margin="0,0,0,8">
+                                    <TextBlock Text="Voyageurs" Foreground="#64748B" FontSize="12"/>
+                                    <TextBox Text="{Binding Guests}" Height="30" VerticalContentAlignment="Center"/>
+                                </StackPanel>
+                            </Grid>
+                            <Button Content="Rechercher les chambres disponibles" Command="{Binding SearchAvailabilityCommand}"
+                                    Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left"/>
+
+                            <TextBlock Text="2. Chambre disponible" Style="{StaticResource SectionTitle}" Margin="0,8,0,0"/>
+                            <ComboBox ItemsSource="{Binding AvailableRooms}" SelectedItem="{Binding SelectedAvailableRoom}"
+                                      Height="34" Margin="0,0,0,12">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock>
+                                            <Run Text="{Binding RoomNumber}" FontWeight="Bold"/>
+                                            <Run Text=" — "/>
+                                            <Run Text="{Binding RoomTypeName}"/>
+                                            <Run Text=" — "/>
+                                            <Run Text="{Binding NightlyPrice, StringFormat=C2}"/>
+                                            <Run Text=" / nuit"/>
+                                        </TextBlock>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+
+                            <TextBlock Text="Notes" Foreground="#64748B" FontSize="12"/>
+                            <TextBox Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}" Height="60"
+                                     AcceptsReturn="True" TextWrapping="Wrap" Margin="0,0,0,12"
+                                     VerticalContentAlignment="Top"/>
+
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="Créer la réservation" Command="{Binding CreateCommand}"
+                                        Style="{StaticResource PrimaryButton}"/>
+                                <Button Content="Réinitialiser" Command="{Binding NewReservationCommand}"
+                                        Style="{StaticResource SecondaryButton}"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="Détails &amp; QR Code">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <Border Style="{StaticResource Card}" Margin="0,8,0,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="220" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Détails de la réservation" Style="{StaticResource SectionTitle}"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Code :" FontWeight="SemiBold" Margin="0,0,12,6"/>
+                                    <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Details.Code}" Margin="0,0,0,6"/>
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Client :" FontWeight="SemiBold" Margin="0,0,12,6"/>
+                                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Details.Client.FullName}" Margin="0,0,0,6"/>
+                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Chambre :" FontWeight="SemiBold" Margin="0,0,12,6"/>
+                                    <TextBlock Grid.Row="2" Grid.Column="1">
+                                        <Run Text="{Binding Details.RoomNumber}"/>
+                                        <Run Text=" ("/>
+                                        <Run Text="{Binding Details.RoomTypeName}"/>
+                                        <Run Text=")"/>
+                                    </TextBlock>
+                                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Séjour :" FontWeight="SemiBold" Margin="0,0,12,6"/>
+                                    <TextBlock Grid.Row="3" Grid.Column="1">
+                                        <Run Text="{Binding Details.CheckIn, StringFormat=d}"/>
+                                        <Run Text=" → "/>
+                                        <Run Text="{Binding Details.CheckOut, StringFormat=d}"/>
+                                    </TextBlock>
+                                    <TextBlock Grid.Row="4" Grid.Column="0" Text="Voyageurs :" FontWeight="SemiBold" Margin="0,0,12,6"/>
+                                    <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Details.Guests}" Margin="0,0,0,6"/>
+                                    <TextBlock Grid.Row="5" Grid.Column="0" Text="Statut :" FontWeight="SemiBold" Margin="0,0,12,6"/>
+                                    <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding Details.Status}" Margin="0,0,0,6"/>
+                                    <TextBlock Grid.Row="6" Grid.Column="0" Text="Montant :" FontWeight="SemiBold" Margin="0,0,12,6"/>
+                                    <TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding Details.TotalAmount, StringFormat=C2}" Margin="0,0,0,6"/>
+                                </Grid>
+
+                                <TextBlock Text="Destinataire e-mail" Style="{StaticResource SectionTitle}" Margin="0,16,0,0"/>
+                                <TextBox Text="{Binding EmailRecipient, UpdateSourceTrigger=PropertyChanged}" Height="30"
+                                         Margin="0,0,0,8" VerticalContentAlignment="Center"/>
+
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="Télécharger le PDF" Command="{Binding SavePdfCommand}"
+                                            Style="{StaticResource PrimaryButton}"/>
+                                    <Button Content="Télécharger le QR" Command="{Binding SaveQrCommand}"
+                                            Style="{StaticResource SecondaryButton}"/>
+                                    <Button Content="Envoyer l'e-mail" Command="{Binding SendEmailCommand}"
+                                            Style="{StaticResource SecondaryButton}"/>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" HorizontalAlignment="Center">
+                                <TextBlock Text="QR Code" Style="{StaticResource SectionTitle}" HorizontalAlignment="Center"/>
+                                <Border BorderBrush="#DDE3EA" BorderThickness="1" Background="White" Padding="8">
+                                    <Image Source="{Binding QrImage, Converter={StaticResource BytesToImage}}"
+                                           Width="180" Height="180" Stretch="Uniform"/>
+                                </Border>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+
+        <DockPanel Grid.Row="2" Margin="0,6,0,0">
+            <TextBlock Text="{Binding Status}" Foreground="#64748B" VerticalAlignment="Center"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="← Précédent" Command="{Binding PreviousPageCommand}" Style="{StaticResource SecondaryButton}"/>
+                <TextBlock Text="{Binding Page, StringFormat='Page {0}'}" VerticalAlignment="Center" Margin="6,0"/>
+                <TextBlock Text="{Binding TotalPages, StringFormat='/ {0}'}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                <Button Content="Suivant →" Command="{Binding NextPageCommand}" Style="{StaticResource SecondaryButton}"/>
+            </StackPanel>
+        </DockPanel>
+    </Grid>
+</UserControl>

@@ -1,0 +1,50 @@
+@model ReservationDetailsDto
+@{
+    ViewData["Title"] = "Réservation " + Model.Code;
+}
+
+<h1>Réservation @Model.Code</h1>
+<div class="row">
+    <div class="col-md-8">
+        <table class="table">
+            <tbody>
+                <tr><th>Client</th><td>@Model.Client.FullName</td></tr>
+                <tr><th>Email</th><td>@Model.Client.Email</td></tr>
+                <tr><th>Téléphone</th><td>@Model.Client.Phone</td></tr>
+                <tr><th>Chambre</th><td>@Model.RoomNumber - @Model.RoomTypeName (étage @Model.Floor)</td></tr>
+                <tr><th>Arrivée</th><td>@Model.CheckIn.ToString("dd/MM/yyyy")</td></tr>
+                <tr><th>Départ</th><td>@Model.CheckOut.ToString("dd/MM/yyyy")</td></tr>
+                <tr><th>Invités</th><td>@Model.Guests</td></tr>
+                <tr><th>Montant</th><td>@Model.TotalAmount.ToString("0.00") MAD</td></tr>
+                <tr><th>Statut</th><td><span class="badge bg-primary">@Model.Status</span></td></tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="col-md-4 text-center">
+        <p>QR Code de la réservation</p>
+        <img src="@Url.Action("Qr", new { id = Model.Id })" alt="QR Code" class="img-fluid" style="max-width:180px" />
+        <div class="d-grid gap-2 mt-3">
+            <a asp-action="Pdf" asp-route-id="@Model.Id" class="btn btn-danger">Télécharger le bon PDF</a>
+            <a asp-action="Mine" class="btn btn-outline-secondary">Mes réservations</a>
+        </div>
+    </div>
+</div>
+
+@if (Model.Payments.Any())
+{
+    <h3>Paiements</h3>
+    <table class="table table-sm">
+        <thead><tr><th>Montant</th><th>Méthode</th><th>Statut</th><th>Date</th></tr></thead>
+        <tbody>
+            @foreach (var payment in Model.Payments)
+            {
+                <tr>
+                    <td>@payment.Amount.ToString("0.00") MAD</td>
+                    <td>@payment.Method</td>
+                    <td>@payment.Status</td>
+                    <td>@payment.PaidAt?.ToString("dd/MM/yyyy") </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

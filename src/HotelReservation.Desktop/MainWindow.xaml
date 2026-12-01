@@ -1,0 +1,39 @@
+﻿<Window x:Class="HotelReservation.Desktop.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Hôtel Reservation - Back-office" Height="720" Width="1200"
+        WindowStartupLocation="CenterScreen">
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Background="#0d6efd" Padding="12">
+            <DockPanel>
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                    <TextBlock Text="HÔTEL RESERVATION" Foreground="White" FontSize="18" FontWeight="Bold" VerticalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <TextBlock Text="{Binding WelcomeText}" Foreground="White" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                    <Button Content="Déconnexion" Command="{Binding LogoutCommand}" Padding="10,4"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Border DockPanel.Dock="Left" Width="190" Background="#f1f5f9" Padding="8">
+            <StackPanel>
+                <Button Content="📊 Tableau de bord" Command="{Binding ShowDashboardCommand}" Margin="0,0,0,6" Padding="10,8"/>
+                <Button Content="👥 Clients" Command="{Binding ShowClientsCommand}" Margin="0,0,0,6" Padding="10,8"/>
+                <Button Content="🛏️ Chambres &amp; tarifs" Command="{Binding ShowRoomsCommand}" Margin="0,0,0,6" Padding="10,8"/>
+                <Button Content="📅 Réservations" Command="{Binding ShowReservationsCommand}" Margin="0,0,0,6" Padding="10,8"/>
+                <Button Content="💳 Paiements" Command="{Binding ShowPaymentsCommand}" Margin="0,0,0,6" Padding="10,8"/>
+                <Button Content="🧑‍💼 Employés" Command="{Binding ShowEmployeesCommand}" Margin="0,0,0,6" Padding="10,8"/>
+                <Button Content="🔔 Alertes" Command="{Binding ShowAlertsCommand}" Margin="0,0,0,6" Padding="10,8"/>
+                <Button Content="📤 Exporter clients" Command="{Binding ExportClientsCommand}" Margin="0,20,0,6" Padding="10,8"/>
+                <Button Content="📥 Importer clients" Command="{Binding ImportClientsCommand}" Margin="0,0,0,6" Padding="10,8"/>
+                <Button Content="📤 Exporter réserv." Command="{Binding ExportReservationsCommand}" Margin="0,0,0,6" Padding="10,8"/>
+                <Button Content="📥 Importer réserv." Command="{Binding ImportReservationsCommand}" Margin="0,0,0,6" Padding="10,8"/>
+            </StackPanel>
+        </Border>
+
+        <Border Background="White" Padding="16">
+            <ContentControl Content="{Binding CurrentViewModel}"/>
+        </Border>
+    </DockPanel>
+</Window>
