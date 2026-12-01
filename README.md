@@ -175,7 +175,9 @@ Dans `appsettings.json` :
 - Les images des chambres sont des SVG de démonstration dans `wwwroot/images`.
 - Les rôles ne sont pas encore utilisés pour masquer des boutons dans le back-office.
 
-## 10. Mise sur GitHub
+## 10. GitHub
+
+Dépôt : **https://github.com/hghhasfkga/HotelReservations**
 
 ```powershell
 cd HotelReservation
