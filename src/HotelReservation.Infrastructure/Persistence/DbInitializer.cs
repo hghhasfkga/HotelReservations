@@ -73,9 +73,9 @@ public static class DbInitializer
         await context.SaveChangesAsync(cancellationToken);
 
         context.RoomImages.AddRange(
-            new RoomImage { RoomTypeId = standard.Id, FileName = "room-standard.svg", Url = "/images/room-standard.svg", Caption = "Chambre Standard", IsPrimary = true },
-            new RoomImage { RoomTypeId = doubleRoom.Id, FileName = "room-double.svg", Url = "/images/room-double.svg", Caption = "Chambre Double", IsPrimary = true },
-            new RoomImage { RoomTypeId = suite.Id, FileName = "room-suite.svg", Url = "/images/room-suite.svg", Caption = "Suite", IsPrimary = true });
+            new RoomImage { RoomTypeId = standard.Id, FileName = "room-standard.jpg", Url = "/images/room-standard.jpg", Caption = "Chambre Standard", IsPrimary = true },
+            new RoomImage { RoomTypeId = doubleRoom.Id, FileName = "room-double.jpg", Url = "/images/room-double.jpg", Caption = "Chambre Double", IsPrimary = true },
+            new RoomImage { RoomTypeId = suite.Id, FileName = "room-suite.jpg", Url = "/images/room-suite.jpg", Caption = "Suite", IsPrimary = true });
 
         context.SeasonalRates.Add(new SeasonalRate
         {
