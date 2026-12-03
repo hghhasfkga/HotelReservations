@@ -64,6 +64,8 @@ Au premier démarrage, `DbInitializer` :
 | Réception | `reception@hotel.demo` | `Reception@123` |
 | Client | `client@hotel.demo` | `Client@123` |
 
+> Le front-office Web est réservé aux comptes **Client**. Les comptes Admin, Manager et Réception utilisent uniquement le back-office WPF.
+
 ## 5. Build et exécution
 
 Depuis le dossier `HotelReservation/` :

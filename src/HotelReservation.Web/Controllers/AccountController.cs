@@ -1,6 +1,7 @@
 using HotelReservation.Application.Dtos;
 using HotelReservation.Application.Interfaces;
 using HotelReservation.Domain.Entities;
+using HotelReservation.Domain.Enums;
 using HotelReservation.Web.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -45,6 +46,12 @@ public sealed class AccountController : Controller
         if (!result.Succeeded)
         {
             ModelState.AddModelError(string.Empty, result.Error ?? "Connexion impossible.");
+            return View(model);
+        }
+
+        if (!result.Roles.Contains(nameof(UserRole.Client)))
+        {
+            ModelState.AddModelError(string.Empty, "Ce portail est réservé aux clients. Le personnel doit utiliser l'application de bureau.");
             return View(model);
         }
 

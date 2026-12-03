@@ -10,47 +10,29 @@
 <body>
     @{
         var isAuthenticated = User.Identity?.IsAuthenticated == true;
-        var isStaff = User.IsInRole(nameof(UserRole.Admin)) ||
-                      User.IsInRole(nameof(UserRole.Manager)) ||
-                      User.IsInRole(nameof(UserRole.Receptionist));
-        var isClient = isAuthenticated && !isStaff;
     }
     <header>
-        <nav class="navbar navbar-expand-sm navbar-dark @(isStaff ? "bg-dark" : "bg-primary") mb-4">
+        <nav class="navbar navbar-expand-sm navbar-dark bg-primary mb-4">
             <div class="container">
-                <a class="navbar-brand" asp-controller="Home" asp-action="Index">
-                    @(isStaff ? "Hôtel Reservation · Back-office" : "Hôtel Reservation")
-                </a>
+                <a class="navbar-brand" asp-controller="Home" asp-action="Index">Hôtel Reservation · Espace client</a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="mainNav">
                     <ul class="navbar-nav me-auto">
-                        @if (isStaff)
+                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Accueil</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Rooms" asp-action="Index">Chambres</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Rooms" asp-action="Availability">Disponibilité</a></li>
+                        @if (isAuthenticated)
                         {
-                            <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Tableau de bord</a></li>
-                            <li class="nav-item"><a class="nav-link" asp-controller="Reservations" asp-action="All">Réservations</a></li>
-                            <li class="nav-item"><a class="nav-link" asp-controller="Rooms" asp-action="Index">Chambres</a></li>
-                            <li class="nav-item"><a class="nav-link" asp-controller="Rooms" asp-action="Availability">Disponibilités</a></li>
-                        }
-                        else
-                        {
-                            <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Accueil</a></li>
-                            <li class="nav-item"><a class="nav-link" asp-controller="Rooms" asp-action="Index">Chambres</a></li>
-                            <li class="nav-item"><a class="nav-link" asp-controller="Rooms" asp-action="Availability">Disponibilité</a></li>
-                            @if (isClient)
-                            {
-                                <li class="nav-item"><a class="nav-link" asp-controller="Reservations" asp-action="Mine">Mes réservations</a></li>
-                            }
+                            <li class="nav-item"><a class="nav-link" asp-controller="Reservations" asp-action="Mine">Mes réservations</a></li>
                         }
                     </ul>
                     <ul class="navbar-nav">
                         @if (isAuthenticated)
                         {
                             <li class="nav-item">
-                                <span class="navbar-text me-3">
-                                    @(isStaff ? "Back-office" : "Espace client") · @User.Identity?.Name
-                                </span>
+                                <span class="navbar-text me-3">Espace client · @User.Identity?.Name</span>
                             </li>
                             <li class="nav-item">
                                 <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
