@@ -542,7 +542,7 @@ p {
     position: relative;
     z-index: 1;
     width: 100%;
-    padding: clamp(64px, 9vw, 104px) 0 clamp(38px, 6vw, 64px);
+    padding: clamp(64px, 9vw, 104px) 0 clamp(56px, 7vw, 84px);
 }
 
 .hero .eyebrow {
@@ -1825,7 +1825,7 @@ a.pager-link:hover {
     }
 }
 
-/* Additions — composants complémentaires */
+/* Additions - composants complÃ©mentaires */
 .validation-summary-valid {
     display: none;
 }
