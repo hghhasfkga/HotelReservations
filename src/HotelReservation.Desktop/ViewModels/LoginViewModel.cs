@@ -39,6 +39,14 @@ public sealed partial class LoginViewModel : ObservableObject
                 return;
             }
 
+            if (!result.Roles.Contains("Admin") &&
+                !result.Roles.Contains("Manager") &&
+                !result.Roles.Contains("Receptionist"))
+            {
+                Error = "Le back-office est réservé au personnel de l'hôtel.";
+                return;
+            }
+
             _session.SetUser(result);
             LoginSucceeded?.Invoke(this, EventArgs.Empty);
         }

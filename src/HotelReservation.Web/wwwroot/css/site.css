@@ -26,3 +26,24 @@
 .footer {
     font-size: 0.9rem;
 }
+
+.client-panel {
+    padding: 2rem;
+    border-radius: 1rem;
+    background: linear-gradient(120deg, #0f172a, #1d4ed8);
+    color: white;
+}
+
+.staff-card {
+    height: 100%;
+    border: 0;
+    box-shadow: 0 0.25rem 1rem rgba(15, 23, 42, 0.08);
+}
+
+.kpi-label {
+    color: #64748b;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}

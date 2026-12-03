@@ -37,6 +37,12 @@ public sealed class ReservationsController : Controller
         return View(await _reservations.GetByClientAsync(clientId.Value, query, cancellationToken));
     }
 
+    [Authorize(Roles = "Admin,Manager,Receptionist")]
+    public async Task<IActionResult> All(ReservationQuery query, CancellationToken cancellationToken)
+    {
+        return View(await _reservations.GetAllAsync(query, cancellationToken));
+    }
+
     [HttpGet]
     public async Task<IActionResult> Create(int? roomId, CancellationToken cancellationToken)
     {

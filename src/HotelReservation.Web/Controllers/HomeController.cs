@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using HotelReservation.Application.Interfaces;
+using HotelReservation.Domain.Enums;
 using HotelReservation.Web.Models;
 using Microsoft.AspNetCore.Mvc;
 
@@ -18,6 +19,13 @@ public sealed class HomeController : Controller
 
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
     {
+        if (User.IsInRole(nameof(UserRole.Admin)) ||
+            User.IsInRole(nameof(UserRole.Manager)) ||
+            User.IsInRole(nameof(UserRole.Receptionist)))
+        {
+            return View("StaffDashboard", await _dashboard.GetAsync(cancellationToken));
+        }
+
         ViewBag.RoomTypes = await _rooms.GetActiveRoomTypesAsync(cancellationToken);
         ViewBag.AvailableRooms = (await _dashboard.GetAsync(cancellationToken)).AvailableRooms;
         return View();
