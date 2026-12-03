@@ -1,50 +1,94 @@
 @model ReservationDetailsDto
 @{
     ViewData["Title"] = "Réservation " + Model.Code;
+
+    string StatusClass(ReservationStatus status) => status switch
+    {
+        ReservationStatus.Pending => "status-pending",
+        ReservationStatus.Confirmed => "status-confirmed",
+        ReservationStatus.CheckedIn => "status-checkedin",
+        ReservationStatus.CheckedOut => "status-checkedout",
+        ReservationStatus.Cancelled => "status-cancelled",
+        _ => "status-pending"
+    };
+
+    string StatusLabel(ReservationStatus status) => status switch
+    {
+        ReservationStatus.Pending => "En attente",
+        ReservationStatus.Confirmed => "Confirmée",
+        ReservationStatus.CheckedIn => "Arrivée",
+        ReservationStatus.CheckedOut => "Terminée",
+        ReservationStatus.Cancelled => "Annulée",
+        _ => status.ToString()
+    };
 }
 
-<h1>Réservation @Model.Code</h1>
-<div class="row">
-    <div class="col-md-8">
-        <table class="table">
-            <tbody>
-                <tr><th>Client</th><td>@Model.Client.FullName</td></tr>
-                <tr><th>Email</th><td>@Model.Client.Email</td></tr>
-                <tr><th>Téléphone</th><td>@Model.Client.Phone</td></tr>
-                <tr><th>Chambre</th><td>@Model.RoomNumber - @Model.RoomTypeName (étage @Model.Floor)</td></tr>
-                <tr><th>Arrivée</th><td>@Model.CheckIn.ToString("dd/MM/yyyy")</td></tr>
-                <tr><th>Départ</th><td>@Model.CheckOut.ToString("dd/MM/yyyy")</td></tr>
-                <tr><th>Invités</th><td>@Model.Guests</td></tr>
-                <tr><th>Montant</th><td>@Model.TotalAmount.ToString("0.00") MAD</td></tr>
-                <tr><th>Statut</th><td><span class="badge bg-primary">@Model.Status</span></td></tr>
-            </tbody>
-        </table>
+<section class="shell page-intro page-intro--split">
+    <div>
+        <nav class="breadcrumb" aria-label="Fil d'Ariane">
+            <a asp-controller="Home" asp-action="Index">Accueil</a>
+            <span aria-hidden="true">/</span>
+            <a asp-action="Mine">Mes réservations</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">@Model.Code</span>
+        </nav>
+        <h1>Réservation @Model.Code</h1>
+        <p>Créée le @Model.CreatedAt.ToString("dd/MM/yyyy") · Détails complets de votre séjour.</p>
     </div>
-    <div class="col-md-4 text-center">
-        <p>QR Code de la réservation</p>
-        <img src="@Url.Action("Qr", new { id = Model.Id })" alt="QR Code" class="img-fluid" style="max-width:180px" />
-        <div class="d-grid gap-2 mt-3">
-            <a asp-action="Pdf" asp-route-id="@Model.Id" class="btn btn-danger">Télécharger le bon PDF</a>
-            <a asp-action="Mine" class="btn btn-outline-secondary">Mes réservations</a>
+    <span class="status-badge @StatusClass(Model.Status)">@StatusLabel(Model.Status)</span>
+</section>
+
+<section class="shell section--tight">
+    <div class="detail-grid">
+        <div class="detail-card">
+            <h3 class="detail-heading">Informations du séjour</h3>
+            <dl class="summary-list">
+                <div class="summary-row"><dt>Client</dt><dd>@Model.Client.FullName</dd></div>
+                <div class="summary-row"><dt>Email</dt><dd>@Model.Client.Email</dd></div>
+                <div class="summary-row"><dt>Téléphone</dt><dd>@Model.Client.Phone</dd></div>
+                <div class="summary-row"><dt>Chambre</dt><dd>@Model.RoomNumber - @Model.RoomTypeName (étage @Model.Floor)</dd></div>
+                <div class="summary-row"><dt>Arrivée</dt><dd>@Model.CheckIn.ToString("dd/MM/yyyy")</dd></div>
+                <div class="summary-row"><dt>Départ</dt><dd>@Model.CheckOut.ToString("dd/MM/yyyy")</dd></div>
+                <div class="summary-row"><dt>Invités</dt><dd>@Model.Guests personne(s)</dd></div>
+                <div class="summary-row"><dt>Montant</dt><dd>@Model.TotalAmount.ToString("0.00") MAD</dd></div>
+                @if (!string.IsNullOrWhiteSpace(Model.Notes))
+                {
+                    <div class="summary-row"><dt>Notes</dt><dd>@Model.Notes</dd></div>
+                }
+            </dl>
         </div>
-    </div>
-</div>
 
-@if (Model.Payments.Any())
-{
-    <h3>Paiements</h3>
-    <table class="table table-sm">
-        <thead><tr><th>Montant</th><th>Méthode</th><th>Statut</th><th>Date</th></tr></thead>
-        <tbody>
-            @foreach (var payment in Model.Payments)
-            {
-                <tr>
-                    <td>@payment.Amount.ToString("0.00") MAD</td>
-                    <td>@payment.Method</td>
-                    <td>@payment.Status</td>
-                    <td>@payment.PaidAt?.ToString("dd/MM/yyyy") </td>
-                </tr>
-            }
-        </tbody>
-    </table>
-}
+        <aside class="detail-card qr-card">
+            <span class="section-kicker">Votre bon</span>
+            <img src="@Url.Action("Qr", new { id = Model.Id })" alt="QR Code de la réservation @Model.Code" />
+            <p>Présentez ce QR Code à la réception pour accélérer votre arrivée.</p>
+            <div class="btn-row btn-row--stack">
+                <a asp-action="Pdf" asp-route-id="@Model.Id" class="btn btn-primary btn-block">Télécharger le bon PDF</a>
+                <a asp-action="Mine" class="btn btn-ghost btn-block">Mes réservations</a>
+            </div>
+        </aside>
+    </div>
+
+    @if (Model.Payments.Any())
+    {
+        <h3 class="detail-heading">Paiements</h3>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr><th>Montant</th><th>Méthode</th><th>Statut</th><th>Date</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var payment in Model.Payments)
+                    {
+                        <tr>
+                            <td>@payment.Amount.ToString("0.00") MAD</td>
+                            <td>@payment.Method</td>
+                            <td>@payment.Status</td>
+                            <td>@payment.PaidAt?.ToString("dd/MM/yyyy")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

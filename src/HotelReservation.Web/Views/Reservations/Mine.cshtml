@@ -1,53 +1,112 @@
 @model PagedResult<ReservationDto>
 @{
     ViewData["Title"] = "Mes réservations";
+
+    string StatusClass(ReservationStatus status) => status switch
+    {
+        ReservationStatus.Pending => "status-pending",
+        ReservationStatus.Confirmed => "status-confirmed",
+        ReservationStatus.CheckedIn => "status-checkedin",
+        ReservationStatus.CheckedOut => "status-checkedout",
+        ReservationStatus.Cancelled => "status-cancelled",
+        _ => "status-pending"
+    };
+
+    string StatusLabel(ReservationStatus status) => status switch
+    {
+        ReservationStatus.Pending => "En attente",
+        ReservationStatus.Confirmed => "Confirmée",
+        ReservationStatus.CheckedIn => "Arrivée",
+        ReservationStatus.CheckedOut => "Terminée",
+        ReservationStatus.Cancelled => "Annulée",
+        _ => status.ToString()
+    };
 }
 
-<h1>Mes réservations</h1>
+<section class="shell page-intro page-intro--split">
+    <div>
+        <span class="section-kicker">Espace client</span>
+        <h1>Mes réservations</h1>
+        <p>Retrouvez l'historique de vos séjours, téléchargez vos bons et gérez vos réservations.</p>
+    </div>
+    <div class="btn-row">
+        <a asp-controller="Rooms" asp-action="Availability" class="btn btn-primary">Nouvelle réservation</a>
+    </div>
+</section>
 
 @if (TempData["Error"] is string error)
 {
-    <div class="alert alert-warning">@error</div>
+    <section class="shell section--tight">
+        <div class="alert alert-warning">@error</div>
+    </section>
 }
 
-<table class="table table-striped">
-    <thead>
-        <tr><th>Référence</th><th>Chambre</th><th>Arrivée</th><th>Départ</th><th>Montant</th><th>Statut</th><th></th></tr>
-    </thead>
-    <tbody>
-        @foreach (var item in Model.Items)
-        {
-            <tr>
-                <td>@item.Code</td>
-                <td>@item.RoomNumber (@item.RoomTypeName)</td>
-                <td>@item.CheckIn.ToString("dd/MM/yyyy")</td>
-                <td>@item.CheckOut.ToString("dd/MM/yyyy")</td>
-                <td>@item.TotalAmount.ToString("0.00") MAD</td>
-                <td><span class="badge bg-secondary">@item.Status</span></td>
-                <td>
-                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-primary">Détails</a>
-                    @if (item.Status == ReservationStatus.Pending || item.Status == ReservationStatus.Confirmed)
+<section class="shell section--tight">
+    @if (Model.Items.Any())
+    {
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr><th>Référence</th><th>Chambre</th><th>Arrivée</th><th>Départ</th><th>Montant</th><th>Statut</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Items)
                     {
-                        <form asp-action="Cancel" asp-route-id="@item.Id" method="post" class="d-inline">
-                            <button type="submit" class="btn btn-sm btn-outline-danger">Annuler</button>
-                        </form>
+                        <tr>
+                            <td><strong>@item.Code</strong></td>
+                            <td>
+                                <span class="cell-stack">
+                                    <span>@item.RoomNumber</span>
+                                    <small>@item.RoomTypeName</small>
+                                </span>
+                            </td>
+                            <td>@item.CheckIn.ToString("dd/MM/yyyy")</td>
+                            <td>@item.CheckOut.ToString("dd/MM/yyyy")</td>
+                            <td>@item.TotalAmount.ToString("0.00") MAD</td>
+                            <td><span class="status-badge @StatusClass(item.Status)">@StatusLabel(item.Status)</span></td>
+                            <td>
+                                <span class="table-actions">
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-ghost btn-sm">Détails</a>
+                                    @if (item.Status == ReservationStatus.Pending || item.Status == ReservationStatus.Confirmed)
+                                    {
+                                        <form asp-action="Cancel" asp-route-id="@item.Id" method="post">
+                                            <button type="submit" class="btn btn-outline-danger btn-sm">Annuler</button>
+                                        </form>
+                                    }
+                                </span>
+                            </td>
+                        </tr>
                     }
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
+                </tbody>
+            </table>
+        </div>
 
-<nav>
-    <ul class="pagination">
-        @if (Model.HasPrevious)
-        {
-            <li class="page-item"><a class="page-link" asp-action="Mine" asp-route-page="@(Model.Page - 1)">Précédent</a></li>
-        }
-        <li class="page-item disabled"><span class="page-link">Page @Model.Page / @Math.Max(1, Model.TotalPages)</span></li>
-        @if (Model.HasNext)
-        {
-            <li class="page-item"><a class="page-link" asp-action="Mine" asp-route-page="@(Model.Page + 1)">Suivant</a></li>
-        }
-    </ul>
-</nav>
+        <nav class="pager" aria-label="Pagination des réservations">
+            @if (Model.HasPrevious)
+            {
+                <a class="pager-link" asp-action="Mine" asp-route-page="@(Model.Page - 1)">Précédent</a>
+            }
+            else
+            {
+                <span class="pager-link is-disabled">Précédent</span>
+            }
+            <span class="pager-link is-current">Page @Model.Page / @Math.Max(1, Model.TotalPages)</span>
+            @if (Model.HasNext)
+            {
+                <a class="pager-link" asp-action="Mine" asp-route-page="@(Model.Page + 1)">Suivant</a>
+            }
+            else
+            {
+                <span class="pager-link is-disabled">Suivant</span>
+            }
+        </nav>
+    }
+    else
+    {
+        <div class="empty-state">
+            <h3>Aucune réservation pour le moment</h3>
+            <p>Vous n'avez pas encore réservé de chambre. Consultez nos disponibilités pour commencer.</p>
+            <a asp-controller="Rooms" asp-action="Availability" class="btn btn-primary">Voir les disponibilités</a>
+        </div>
+    }
+</section>

@@ -3,62 +3,113 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Hôtel Reservation - Réservez votre chambre en ligne et recevez votre bon de réservation PDF avec QR Code." />
     <title>@ViewData["Title"] - Hôtel Reservation</title>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" />
+    <script>document.documentElement.classList.add('js');</script>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
     @{
         var isAuthenticated = User.Identity?.IsAuthenticated == true;
+        var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+        var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+
+        string NavClass(string controller, string action) =>
+            string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase) &&
+            string.Equals(currentAction, action, StringComparison.OrdinalIgnoreCase)
+                ? "nav-link is-active"
+                : "nav-link";
     }
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-dark bg-primary mb-4">
-            <div class="container">
-                <a class="navbar-brand" asp-controller="Home" asp-action="Index">Hôtel Reservation · Espace client</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="collapse navbar-collapse" id="mainNav">
-                    <ul class="navbar-nav me-auto">
-                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Accueil</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Rooms" asp-action="Index">Chambres</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Rooms" asp-action="Availability">Disponibilité</a></li>
-                        @if (isAuthenticated)
-                        {
-                            <li class="nav-item"><a class="nav-link" asp-controller="Reservations" asp-action="Mine">Mes réservations</a></li>
-                        }
-                    </ul>
-                    <ul class="navbar-nav">
-                        @if (isAuthenticated)
-                        {
-                            <li class="nav-item">
-                                <span class="navbar-text me-3">Espace client · @User.Identity?.Name</span>
-                            </li>
-                            <li class="nav-item">
-                                <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
-                                    <button type="submit" class="btn btn-outline-light btn-sm">Déconnexion</button>
-                                </form>
-                            </li>
-                        }
-                        else
-                        {
-                            <li class="nav-item"><a class="nav-link" asp-controller="Account" asp-action="Login">Connexion</a></li>
-                            <li class="nav-item"><a class="nav-link" asp-controller="Account" asp-action="Register">Inscription</a></li>
-                        }
-                    </ul>
+    <header class="site-header" id="siteHeader">
+        <div class="shell header-inner">
+            <a class="brand" asp-controller="Home" asp-action="Index" aria-label="Hôtel Reservation - Accueil">
+                <span class="brand-mark" aria-hidden="true">H</span>
+                <span class="brand-text">
+                    <span>Hôtel Reservation</span>
+                    <small>Espace client</small>
+                </span>
+            </a>
+
+            <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Ouvrir le menu">
+                <span class="nav-toggle-box" aria-hidden="true">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </span>
+            </button>
+
+            <nav class="site-nav" id="siteNav" aria-label="Navigation principale">
+                <div class="nav-links">
+                    <a class="@NavClass("Home", "Index")" asp-controller="Home" asp-action="Index">Accueil</a>
+                    <a class="@NavClass("Rooms", "Index")" asp-controller="Rooms" asp-action="Index">Chambres</a>
+                    <a class="@NavClass("Rooms", "Availability")" asp-controller="Rooms" asp-action="Availability">Disponibilité</a>
+                    @if (isAuthenticated)
+                    {
+                        <a class="@NavClass("Reservations", "Mine")" asp-controller="Reservations" asp-action="Mine">Mes réservations</a>
+                    }
                 </div>
-            </div>
-        </nav>
+
+                <div class="nav-account">
+                    @if (isAuthenticated)
+                    {
+                        <span class="nav-user" title="@User.Identity?.Name">
+                            <span class="nav-user-dot" aria-hidden="true"></span>
+                            <span>@User.Identity?.Name</span>
+                        </span>
+                        <form asp-controller="Account" asp-action="Logout" method="post">
+                            <button type="submit" class="btn btn-ghost btn-sm">Déconnexion</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <a class="@NavClass("Account", "Login")" asp-controller="Account" asp-action="Login">Connexion</a>
+                        <a class="btn btn-primary btn-sm" asp-controller="Account" asp-action="Register">Créer un compte</a>
+                    }
+                </div>
+            </nav>
+        </div>
     </header>
-    <div class="container pb-5">
-        <partial name="_ValidationScriptsPartial" />
+
+    <main class="site-main" id="mainContent">
         @RenderBody()
-    </div>
-    <footer class="footer border-top py-3 mt-5">
-        <div class="container text-muted">&copy; 2026 - Hôtel Reservation - Mini projet .NET</div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="shell footer-main">
+            <div class="footer-brand">
+                <a class="brand" asp-controller="Home" asp-action="Index">
+                    <span class="brand-mark" aria-hidden="true">H</span>
+                    <span class="brand-text">
+                        <span>Hôtel Reservation</span>
+                        <small>Espace client</small>
+                    </span>
+                </a>
+                <p>Réservez votre chambre en quelques clics et recevez votre bon de réservation PDF avec QR Code par email.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Navigation</h4>
+                <a asp-controller="Home" asp-action="Index">Accueil</a>
+                <a asp-controller="Rooms" asp-action="Index">Nos chambres</a>
+                <a asp-controller="Rooms" asp-action="Availability">Disponibilité</a>
+                @if (isAuthenticated)
+                {
+                    <a asp-controller="Reservations" asp-action="Mine">Mes réservations</a>
+                }
+            </div>
+            <div class="footer-col">
+                <h4>Informations</h4>
+                <a asp-controller="Home" asp-action="Privacy">Confidentialité</a>
+                <span>Réception 24h/24</span>
+                <span>Paiement sécurisé</span>
+                <span>Annulation flexible</span>
+            </div>
+        </div>
+        <div class="shell footer-bottom">
+            <span>&copy; 2026 Hôtel Reservation — Mini projet .NET</span>
+            <span>Le back-office est réservé au personnel via l'application de bureau.</span>
+        </div>
     </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>

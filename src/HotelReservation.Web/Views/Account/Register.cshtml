@@ -3,39 +3,62 @@
     ViewData["Title"] = "Inscription";
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-6">
+<section class="shell auth-layout">
+    <aside class="auth-aside">
+        <div class="auth-aside-content">
+            <span class="badge badge-light">Nouveau client</span>
+            <h2>Créez votre espace en un instant.</h2>
+            <p>Un compte unique pour réserver, suivre vos séjours et retrouver tous vos bons de réservation.</p>
+        </div>
+        <div class="auth-aside-footer">
+            <span>Données protégées · Réservation en ligne · Assistance à la réception</span>
+        </div>
+    </aside>
+
+    <div class="auth-card">
+        <span class="section-kicker">Inscription</span>
         <h1>Créer un compte client</h1>
+        <p class="lead">Remplissez le formulaire pour commencer à réserver.</p>
+
         <form asp-action="Register" method="post">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="mb-3">
-                <label asp-for="FullName" class="form-label"></label>
-                <input asp-for="FullName" class="form-control" />
+            <div asp-validation-summary="ModelOnly"></div>
+
+            <div class="field">
+                <label asp-for="FullName">Nom complet</label>
+                <input asp-for="FullName" class="input" autocomplete="name" placeholder="Prénom et nom" />
                 <span asp-validation-for="FullName" class="text-danger"></span>
             </div>
-            <div class="mb-3">
-                <label asp-for="Email" class="form-label"></label>
-                <input asp-for="Email" class="form-control" />
+
+            <div class="field">
+                <label asp-for="Email">Email</label>
+                <input asp-for="Email" class="input" autocomplete="email" placeholder="vous@exemple.com" />
                 <span asp-validation-for="Email" class="text-danger"></span>
             </div>
-            <div class="mb-3">
-                <label asp-for="Phone" class="form-label"></label>
-                <input asp-for="Phone" class="form-control" />
+
+            <div class="field">
+                <label asp-for="Phone">Téléphone</label>
+                <input asp-for="Phone" class="input" autocomplete="tel" placeholder="+212 6 00 00 00 00" />
                 <span asp-validation-for="Phone" class="text-danger"></span>
             </div>
-            <div class="mb-3">
-                <label asp-for="Password" class="form-label"></label>
-                <input asp-for="Password" class="form-control" />
+
+            <div class="field">
+                <label asp-for="Password">Mot de passe</label>
+                <input asp-for="Password" class="input" autocomplete="new-password" placeholder="6 caractères minimum" />
                 <span asp-validation-for="Password" class="text-danger"></span>
             </div>
-            <div class="mb-3">
-                <label asp-for="ConfirmPassword" class="form-label"></label>
-                <input asp-for="ConfirmPassword" class="form-control" />
+
+            <div class="field">
+                <label asp-for="ConfirmPassword">Confirmer le mot de passe</label>
+                <input asp-for="ConfirmPassword" class="input" autocomplete="new-password" placeholder="Répétez le mot de passe" />
                 <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
             </div>
-            <button type="submit" class="btn btn-primary w-100">S'inscrire</button>
-        </form>
-    </div>
-</div>
 
-@section Scripts { <partial name="_ValidationScriptsPartial" /> }
+            <button type="submit" class="btn btn-primary btn-block">S'inscrire</button>
+        </form>
+
+        <div class="auth-links">
+            <span>Vous avez déjà un compte ?</span>
+            <a asp-action="Login">Se connecter</a>
+        </div>
+    </div>
+</section>

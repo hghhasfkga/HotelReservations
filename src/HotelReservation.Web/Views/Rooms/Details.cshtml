@@ -1,48 +1,101 @@
 @model RoomTypeDto
 @{
     ViewData["Title"] = Model.Name;
+    var galleryImages = Model.Images.Where(i => !string.IsNullOrWhiteSpace(i.Url)).ToList();
 }
 
-<h1>@Model.Name</h1>
-<p class="lead">@Model.Description</p>
-<ul>
-    <li>Capacité : @Model.Capacity personne(s)</li>
-    <li>Tarif de base : @Model.BasePrice.ToString("0.00") MAD / nuit</li>
-    @if (Model.SizeSqm.HasValue)
-    {
-        <li>Superficie : @Model.SizeSqm.Value M&sup2;</li>
-    }
-</ul>
+<section class="shell page-intro">
+    <nav class="breadcrumb" aria-label="Fil d'Ariane">
+        <a asp-controller="Home" asp-action="Index">Accueil</a>
+        <span aria-hidden="true">/</span>
+        <a asp-action="Index">Chambres</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">@Model.Name</span>
+    </nav>
+    <h1>@Model.Name</h1>
+    <p class="lead">@Model.Description</p>
+</section>
 
-<div class="row">
-    @foreach (var image in Model.Images)
-    {
-        <div class="col-md-4 mb-3">
-            @if (!string.IsNullOrWhiteSpace(image.Url))
+<section class="shell section--tight">
+    <div class="detail-grid">
+        <div class="detail-card">
+            @if (galleryImages.Any())
             {
-                <img src="@image.Url" class="img-fluid rounded" alt="@image.Caption" />
+                <div class="gallery @(galleryImages.Count == 1 ? "gallery--single" : string.Empty)">
+                    @foreach (var image in galleryImages)
+                    {
+                        <img src="@image.Url" alt="@(!string.IsNullOrWhiteSpace(image.Caption) ? image.Caption : Model.Name)" loading="lazy" />
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="detail-hero room-placeholder">@Model.Name</div>
+            }
+
+            <h3 class="detail-heading">Le confort en détail</h3>
+            <ul class="feature-list">
+                <li>Capacité : @Model.Capacity personne(s)</li>
+                <li>Tarif de base : @Model.BasePrice.ToString("0.00") MAD / nuit</li>
+                @if (Model.SizeSqm.HasValue)
+                {
+                    <li>Superficie : @Model.SizeSqm.Value.ToString("0") m&sup2;</li>
+                }
+                <li>@Model.RoomsCount chambre(s) de ce type</li>
+            </ul>
+
+            @if (Model.SeasonalRates.Any())
+            {
+                <h3 class="detail-heading">Tarifs saisonniers</h3>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr><th>Période</th><th>Du</th><th>Au</th><th>Prix</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var rate in Model.SeasonalRates)
+                            {
+                                <tr>
+                                    <td>@rate.Name</td>
+                                    <td>@rate.StartDate.ToString("dd/MM/yyyy")</td>
+                                    <td>@rate.EndDate.ToString("dd/MM/yyyy")</td>
+                                    <td>@rate.Price.ToString("0.00") MAD</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
             }
         </div>
-    }
-</div>
 
-@if (Model.SeasonalRates.Any())
-{
-    <h3>Tarifs saisonniers</h3>
-    <table class="table table-sm">
-        <thead><tr><th>Période</th><th>Du</th><th>Au</th><th>Prix</th></tr></thead>
-        <tbody>
-            @foreach (var rate in Model.SeasonalRates)
-            {
-                <tr>
-                    <td>@rate.Name</td>
-                    <td>@rate.StartDate.ToString("dd/MM/yyyy")</td>
-                    <td>@rate.EndDate.ToString("dd/MM/yyyy")</td>
-                    <td>@rate.Price.ToString("0.00") MAD</td>
-                </tr>
-            }
-        </tbody>
-    </table>
-}
-
-<a asp-action="Availability" class="btn btn-primary">Vérifier la disponibilité</a>
+        <aside class="detail-card detail-aside">
+            <span class="section-kicker">À partir de</span>
+            <p class="price-tag"><strong>@Model.BasePrice.ToString("0.00")</strong> <span>MAD / nuit</span></p>
+            <dl class="summary-list">
+                <div class="summary-row">
+                    <dt>Capacité</dt>
+                    <dd>@Model.Capacity personne(s)</dd>
+                </div>
+                @if (Model.SizeSqm.HasValue)
+                {
+                    <div class="summary-row">
+                        <dt>Superficie</dt>
+                        <dd>@Model.SizeSqm.Value.ToString("0") m&sup2;</dd>
+                    </div>
+                }
+                <div class="summary-row">
+                    <dt>Disponibilité</dt>
+                    <dd>@Model.RoomsCount chambre(s)</dd>
+                </div>
+                <div class="summary-row">
+                    <dt>Bon de réservation</dt>
+                    <dd>PDF + QR Code</dd>
+                </div>
+            </dl>
+            <div class="btn-row btn-row--stack">
+                <a asp-action="Availability" class="btn btn-primary btn-block">Vérifier la disponibilité</a>
+                <a asp-action="Index" class="btn btn-ghost btn-block">Toutes les chambres</a>
+            </div>
+        </aside>
+    </div>
+</section>

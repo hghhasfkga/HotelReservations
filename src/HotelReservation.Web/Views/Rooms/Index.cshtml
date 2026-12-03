@@ -3,48 +3,92 @@
     ViewData["Title"] = "Nos chambres";
 }
 
-<h1>Nos chambres</h1>
-
-<form method="get" class="row g-2 mb-4">
-    <div class="col-md-8">
-        <input type="text" name="Search" value="@Context.Request.Query["Search"]" class="form-control" placeholder="Rechercher un type de chambre..." />
+<section class="shell page-intro page-intro--split">
+    <div>
+        <span class="section-kicker">Nos hébergements</span>
+        <h1>Nos chambres</h1>
+        <p>Du studio confortable à la suite spacieuse, trouvez l'espace qui correspond à votre séjour.</p>
     </div>
-    <div class="col-md-4">
-        <button type="submit" class="btn btn-primary w-100">Rechercher</button>
-    </div>
-</form>
+</section>
 
-<div class="row">
-    @foreach (var type in Model.Items)
+<section class="shell section--tight">
+    <form method="get" class="filter-bar" role="search">
+        <div class="search-field">
+            <label for="roomSearch">Rechercher un type de chambre</label>
+            <input id="roomSearch" type="text" name="Search" value="@Context.Request.Query["Search"]" class="input" placeholder="Suite, chambre double, standard..." />
+        </div>
+        <button type="submit" class="btn btn-primary">Rechercher</button>
+        @if (!string.IsNullOrWhiteSpace(Context.Request.Query["Search"]))
+        {
+            <a asp-action="Index" class="btn btn-ghost">Réinitialiser</a>
+        }
+    </form>
+</section>
+
+<section class="shell section--tight">
+    @if (Model.Items.Any())
     {
-        <div class="col-md-4 mb-4">
-            <div class="card h-100">
-                @if (!string.IsNullOrWhiteSpace(type.Images.FirstOrDefault()?.Url))
-                {
-                    <img src="@type.Images.First().Url" class="card-img-top" alt="@type.Name" />
-                }
-                <div class="card-body">
-                    <h5 class="card-title">@type.Name</h5>
-                    <p class="card-text">@type.Description</p>
-                    <p><strong>@type.BasePrice.ToString("0.00") MAD</strong> / nuit</p>
-                    <a asp-action="Details" asp-route-id="@type.Id" class="btn btn-sm btn-outline-primary">Détails</a>
-                    <a asp-action="Availability" class="btn btn-sm btn-primary">Réserver</a>
-                </div>
-            </div>
+        <div class="room-grid">
+            @foreach (var type in Model.Items)
+            {
+                <article class="room-card" data-reveal>
+                    <div class="room-media">
+                        @if (!string.IsNullOrWhiteSpace(type.Images.FirstOrDefault()?.Url))
+                        {
+                            <img src="@type.Images.First().Url" alt="@type.Name" loading="lazy" />
+                        }
+                        else
+                        {
+                            <div class="room-placeholder">@type.Name</div>
+                        }
+                        <span class="room-price"><strong>@type.BasePrice.ToString("0.00")</strong> <small>MAD / nuit</small></span>
+                    </div>
+                    <div class="room-body">
+                        <h3>@type.Name</h3>
+                        <p>@type.Description</p>
+                        <div class="room-meta">
+                            <span>@type.Capacity personne(s)</span>
+                            @if (type.SizeSqm.HasValue)
+                            {
+                                <span>@type.SizeSqm.Value.ToString("0") m&sup2;</span>
+                            }
+                            <span>@type.RoomsCount chambre(s)</span>
+                        </div>
+                        <div class="room-actions">
+                            <a asp-action="Details" asp-route-id="@type.Id" class="btn btn-ghost btn-sm">Détails</a>
+                            <a asp-action="Availability" class="btn btn-primary btn-sm">Réserver</a>
+                        </div>
+                    </div>
+                </article>
+            }
+        </div>
+
+        <nav class="pager" aria-label="Pagination des chambres">
+            @if (Model.HasPrevious)
+            {
+                <a class="pager-link" asp-action="Index" asp-route-page="@(Model.Page - 1)" asp-route-search="@Context.Request.Query["Search"]">Précédent</a>
+            }
+            else
+            {
+                <span class="pager-link is-disabled">Précédent</span>
+            }
+            <span class="pager-link is-current">Page @Model.Page / @Math.Max(1, Model.TotalPages)</span>
+            @if (Model.HasNext)
+            {
+                <a class="pager-link" asp-action="Index" asp-route-page="@(Model.Page + 1)" asp-route-search="@Context.Request.Query["Search"]">Suivant</a>
+            }
+            else
+            {
+                <span class="pager-link is-disabled">Suivant</span>
+            }
+        </nav>
+    }
+    else
+    {
+        <div class="empty-state">
+            <h3>Aucune chambre trouvée</h3>
+            <p>Essayez une autre recherche ou consultez toutes nos chambres.</p>
+            <a asp-action="Index" class="btn btn-primary">Voir toutes les chambres</a>
         </div>
     }
-</div>
-
-<nav>
-    <ul class="pagination">
-        @if (Model.HasPrevious)
-        {
-            <li class="page-item"><a class="page-link" asp-action="Index" asp-route-page="@(Model.Page - 1)" asp-route-search="@Context.Request.Query["Search"]">Précédent</a></li>
-        }
-        <li class="page-item disabled"><span class="page-link">Page @Model.Page / @Math.Max(1, Model.TotalPages)</span></li>
-        @if (Model.HasNext)
-        {
-            <li class="page-item"><a class="page-link" asp-action="Index" asp-route-page="@(Model.Page + 1)" asp-route-search="@Context.Request.Query["Search"]">Suivant</a></li>
-        }
-    </ul>
-</nav>
+</section>

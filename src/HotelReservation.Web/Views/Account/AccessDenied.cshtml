@@ -1,6 +1,15 @@
 @{
     ViewData["Title"] = "Accès refusé";
 }
-<h1>Accès refusé</h1>
-<p>Vous n'avez pas les droits nécessaires pour accéder à cette page.</p>
-<a asp-controller="Home" asp-action="Index" class="btn btn-primary">Retour à l'accueil</a>
+
+<section class="shell section">
+    <div class="empty-state">
+        <span class="section-kicker">Accès refusé</span>
+        <h1>Vous n'avez pas accès à cette page.</h1>
+        <p>Cette section est réservée aux clients connectés. Le personnel utilise l'application de bureau pour le back-office.</p>
+        <div class="btn-row btn-row--center">
+            <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Retour à l'accueil</a>
+            <a asp-controller="Account" asp-action="Login" class="btn btn-ghost">Se connecter</a>
+        </div>
+    </div>
+</section>

@@ -3,48 +3,78 @@
     ViewData["Title"] = "Disponibilité";
 }
 
-<h1>Rechercher une chambre disponible</h1>
+<section class="shell page-intro">
+    <span class="section-kicker">Disponibilité</span>
+    <h1>Rechercher une chambre disponible</h1>
+    <p class="lead">Indiquez vos dates et le nombre de personnes : nous affichons uniquement les chambres libres pour votre séjour.</p>
+</section>
 
-<form asp-action="Availability" method="get" class="row g-3 mb-4">
-    <div class="col-md-3">
-        <label class="form-label">Arrivée</label>
-        <input type="date" name="CheckIn" value="@Model.CheckIn.ToString("yyyy-MM-dd")" class="form-control" />
-    </div>
-    <div class="col-md-3">
-        <label class="form-label">Départ</label>
-        <input type="date" name="CheckOut" value="@Model.CheckOut.ToString("yyyy-MM-dd")" class="form-control" />
-    </div>
-    <div class="col-md-2">
-        <label class="form-label">Personnes</label>
-        <input type="number" name="Guests" min="1" value="@Model.Guests" class="form-control" />
-    </div>
-    <div class="col-md-4 align-self-end">
-        <button type="submit" class="btn btn-primary">Rechercher</button>
-    </div>
-</form>
+<section class="shell section--tight">
+    <form asp-action="Availability" method="get" class="panel panel-body">
+        <div class="form-grid">
+            <div class="field field--span-3">
+                <label for="CheckIn">Arrivée</label>
+                <input id="CheckIn" type="date" name="CheckIn" value="@Model.CheckIn.ToString("yyyy-MM-dd")" class="input" />
+            </div>
+            <div class="field field--span-3">
+                <label for="CheckOut">Départ</label>
+                <input id="CheckOut" type="date" name="CheckOut" value="@Model.CheckOut.ToString("yyyy-MM-dd")" class="input" />
+            </div>
+            <div class="field field--span-2">
+                <label for="Guests">Personnes</label>
+                <input id="Guests" type="number" name="Guests" min="1" value="@Model.Guests" class="input" />
+            </div>
+            <div class="field field--span-4 field--action">
+                <button type="submit" class="btn btn-primary btn-block">Rechercher</button>
+            </div>
+        </div>
+    </form>
+</section>
 
-@if (Model.Results.Any())
-{
-    <table class="table table-striped">
-        <thead><tr><th>Chambre</th><th>Type</th><th>Capacité</th><th>Prix / nuit</th><th></th></tr></thead>
-        <tbody>
-            @foreach (var room in Model.Results)
-            {
-                <tr>
-                    <td>@room.RoomNumber</td>
-                    <td>@room.RoomTypeName</td>
-                    <td>@room.Capacity</td>
-                    <td>@room.NightlyPrice.ToString("0.00") MAD</td>
-                    <td>
-                        <a asp-controller="Reservations" asp-action="Create"
-                           asp-route-roomId="@room.RoomId" class="btn btn-sm btn-success">Réserver</a>
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
-}
-else
-{
-    <div class="alert alert-info">Aucune chambre disponible pour ces critères.</div>
-}
+<section class="shell section--tight">
+    @if (Model.Results.Any())
+    {
+        <div class="section-header section-header--compact">
+            <div>
+                <h3>@Model.Results.Count chambre(s) disponible(s)</h3>
+                <p>Du @Model.CheckIn.ToString("dd/MM/yyyy") au @Model.CheckOut.ToString("dd/MM/yyyy") · @Model.Guests personne(s)</p>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr><th>Chambre</th><th>Type</th><th>Capacité</th><th>Prix / nuit</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var room in Model.Results)
+                    {
+                        <tr>
+                            <td>
+                                <span class="cell-stack">
+                                    <strong>@room.RoomNumber</strong>
+                                    <small>Chambre prête à réserver</small>
+                                </span>
+                            </td>
+                            <td>@room.RoomTypeName</td>
+                            <td>@room.Capacity personne(s)</td>
+                            <td><strong>@room.NightlyPrice.ToString("0.00") MAD</strong></td>
+                            <td>
+                                <a asp-controller="Reservations" asp-action="Create"
+                                   asp-route-roomId="@room.RoomId" class="btn btn-primary btn-sm">Réserver</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="empty-state">
+            <h3>Aucune chambre disponible</h3>
+            <p>Aucune chambre ne correspond à ces critères. Essayez d'autres dates ou un autre nombre de personnes.</p>
+            <a asp-controller="Rooms" asp-action="Index" class="btn btn-primary">Voir toutes les chambres</a>
+        </div>
+    }
+</section>

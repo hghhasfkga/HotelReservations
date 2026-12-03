@@ -3,40 +3,64 @@
     ViewData["Title"] = "Nouvelle réservation";
 }
 
-<h1>Nouvelle réservation</h1>
+<section class="shell page-intro">
+    <nav class="breadcrumb" aria-label="Fil d'Ariane">
+        <a asp-controller="Home" asp-action="Index">Accueil</a>
+        <span aria-hidden="true">/</span>
+        <a asp-controller="Rooms" asp-action="Availability">Disponibilité</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Nouvelle réservation</span>
+    </nav>
+    <h1>Nouvelle réservation</h1>
+    <p class="lead">Vérifiez les informations de votre séjour. Votre bon PDF avec QR Code sera envoyé par email après confirmation.</p>
+</section>
 
-<form asp-action="Create" method="post">
-    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-    <div class="row g-3">
-        <div class="col-md-4">
-            <label class="form-label">Chambre</label>
-            <select asp-for="RoomId" class="form-select">
-                <option value="0">-- Choisir une chambre --</option>
-                @foreach (var room in Model.Rooms)
-                {
-                    <option value="@room.RoomId">@room.RoomNumber - @room.RoomTypeName (@room.NightlyPrice.ToString("0.00") MAD)</option>
-                }
-            </select>
-            <span asp-validation-for="RoomId" class="text-danger"></span>
-        </div>
-        <div class="col-md-3">
-            <label class="form-label">Arrivée</label>
-            <input asp-for="CheckIn" type="date" class="form-control" />
-        </div>
-        <div class="col-md-3">
-            <label class="form-label">Départ</label>
-            <input asp-for="CheckOut" type="date" class="form-control" />
-        </div>
-        <div class="col-md-2">
-            <label class="form-label">Personnes</label>
-            <input asp-for="Guests" type="number" min="1" class="form-control" />
-        </div>
-        <div class="col-12">
-            <label asp-for="Notes" class="form-label"></label>
-            <textarea asp-for="Notes" class="form-control" rows="3"></textarea>
-        </div>
+<section class="shell section--tight">
+    <div class="panel form-panel">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly"></div>
+
+            <div class="form-grid">
+                <div class="field field--span-4">
+                    <label asp-for="RoomId">Chambre</label>
+                    <select asp-for="RoomId" class="select">
+                        <option value="0">-- Choisir une chambre --</option>
+                        @foreach (var room in Model.Rooms)
+                        {
+                            <option value="@room.RoomId">@room.RoomNumber - @room.RoomTypeName (@room.NightlyPrice.ToString("0.00") MAD)</option>
+                        }
+                    </select>
+                    <span asp-validation-for="RoomId" class="text-danger"></span>
+                </div>
+                <div class="field field--span-3">
+                    <label asp-for="CheckIn">Arrivée</label>
+                    <input asp-for="CheckIn" type="date" class="input" />
+                    <span asp-validation-for="CheckIn" class="text-danger"></span>
+                </div>
+                <div class="field field--span-3">
+                    <label asp-for="CheckOut">Départ</label>
+                    <input asp-for="CheckOut" type="date" class="input" />
+                    <span asp-validation-for="CheckOut" class="text-danger"></span>
+                </div>
+                <div class="field field--span-2">
+                    <label asp-for="Guests">Personnes</label>
+                    <input asp-for="Guests" type="number" min="1" class="input" />
+                    <span asp-validation-for="Guests" class="text-danger"></span>
+                </div>
+                <div class="field field--full">
+                    <label asp-for="Notes">Notes (optionnel)</label>
+                    <textarea asp-for="Notes" class="textarea" rows="4" placeholder="Demandes particulières, heure d'arrivée..."></textarea>
+                    <span asp-validation-for="Notes" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <span class="form-note">Le montant total est calculé selon le nombre de nuits et le tarif de la chambre.</span>
+                <div class="btn-row">
+                    <a asp-controller="Rooms" asp-action="Availability" class="btn btn-ghost">Annuler</a>
+                    <button type="submit" class="btn btn-primary">Confirmer la réservation</button>
+                </div>
+            </div>
+        </form>
     </div>
-    <button type="submit" class="btn btn-primary mt-3">Confirmer la réservation</button>
-</form>
-
-@section Scripts { <partial name="_ValidationScriptsPartial" /> }
+</section>
