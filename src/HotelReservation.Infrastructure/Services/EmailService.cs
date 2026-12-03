@@ -64,18 +64,34 @@ public sealed class EmailService : IEmailService
 
         message.Body = new Multipart("mixed") { body, attachment };
 
-        using var client = new SmtpClient();
-        var options = _settings.EnableSsl ? SecureSocketOptions.SslOnConnect : SecureSocketOptions.StartTlsWhenAvailable;
-        await client.ConnectAsync(_settings.SmtpHost, _settings.SmtpPort, options, cancellationToken);
-
-        if (!string.IsNullOrWhiteSpace(_settings.User))
+        try
         {
-            await client.AuthenticateAsync(_settings.User, _settings.Password ?? string.Empty, cancellationToken);
+            using var client = new SmtpClient();
+            var options = !_settings.EnableSsl
+                ? SecureSocketOptions.StartTlsWhenAvailable
+                : _settings.SmtpPort == 465
+                    ? SecureSocketOptions.SslOnConnect
+                    : SecureSocketOptions.StartTls;
+
+            await client.ConnectAsync(_settings.SmtpHost, _settings.SmtpPort, options, cancellationToken);
+
+            if (!string.IsNullOrWhiteSpace(_settings.User))
+            {
+                await client.AuthenticateAsync(_settings.User, _settings.Password ?? string.Empty, cancellationToken);
+            }
+
+            await client.SendAsync(FormatOptions.Default, new SendRequest(message), cancellationToken);
+            await client.DisconnectAsync(true, cancellationToken);
+
+            _logger.LogInformation("Email de confirmation envoyé à {Email} pour {Code}", toEmail, reservation.Code);
         }
-
-        await client.SendAsync(FormatOptions.Default, new SendRequest(message), cancellationToken);
-        await client.DisconnectAsync(true, cancellationToken);
-
-        _logger.LogInformation("Email de confirmation envoyé à {Email} pour {Code}", toEmail, reservation.Code);
+        catch (Exception exception)
+        {
+            _logger.LogError(
+                exception,
+                "Echec de l'envoi de l'email de confirmation à {Email} pour {Code}",
+                toEmail,
+                reservation.Code);
+        }
     }
 }

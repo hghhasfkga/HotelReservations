@@ -27,6 +27,24 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
 
         services.Configure<EmailSettings>(configuration.GetSection("Email"));
+        services.PostConfigure<EmailSettings>(settings =>
+        {
+            settings.SmtpHost = Environment.GetEnvironmentVariable("HOTEL_SMTP_HOST") ?? settings.SmtpHost;
+            if (int.TryParse(Environment.GetEnvironmentVariable("HOTEL_SMTP_PORT"), out var port))
+            {
+                settings.SmtpPort = port;
+            }
+
+            if (bool.TryParse(Environment.GetEnvironmentVariable("HOTEL_SMTP_SSL"), out var ssl))
+            {
+                settings.EnableSsl = ssl;
+            }
+
+            settings.User = Environment.GetEnvironmentVariable("HOTEL_SMTP_USER") ?? settings.User;
+            settings.Password = Environment.GetEnvironmentVariable("HOTEL_SMTP_PASSWORD") ?? settings.Password;
+            settings.FromAddress = Environment.GetEnvironmentVariable("HOTEL_SMTP_FROM") ?? settings.FromAddress;
+            settings.FromName = Environment.GetEnvironmentVariable("HOTEL_SMTP_FROM_NAME") ?? settings.FromName;
+        });
         services.AddScoped<IEmailService, EmailService>();
         services.AddSingleton<IQrCodeService, QrCodeService>();
         services.AddScoped<IReportService, ReportService>();

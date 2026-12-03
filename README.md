@@ -140,21 +140,29 @@ dotnet run --project src/HotelReservation.Desktop/HotelReservation.Desktop.cspro
 
 ## 7. Configuration SMTP
 
-Par défaut le SMTP est vide : les e-mails ne sont pas envoyés et un avertissement est écrit dans les logs.
+Par défaut, le projet utilise un serveur SMTP local de capture sur `127.0.0.1:2525`. Aucun compte Gmail ni boîte mail réelle n'est nécessaire pour la démonstration : chaque confirmation est enregistrée dans `logs/emails/*.eml` avec le bon de réservation PDF joint.
 
-Dans `appsettings.json` :
+Depuis la racine du dépôt, démarrer le serveur de capture :
 
-```json
-"Email": {
-  "SmtpHost": "smtp.example.com",
-  "SmtpPort": 587,
-  "EnableSsl": false,
-  "User": "user@example.com",
-  "Password": "secret",
-  "FromAddress": "noreply@hotel.demo",
-  "FromName": "Hotel Reservation"
-}
+```powershell
+dotnet run --project tools/HotelReservation.SmtpDevServer/HotelReservation.SmtpDevServer.csproj -- logs/emails 2525
 ```
+
+Puis créer une réservation depuis le front-office ou le back-office. Le fichier `.eml` généré contient l'expéditeur, le destinataire, le sujet, le corps HTML et la pièce jointe PDF.
+
+Pour utiliser un vrai compte Gmail plus tard, ne modifiez pas `appsettings.json` avec un mot de passe. Utilisez des variables d'environnement (et un **mot de passe d'application** Gmail, pas le mot de passe du compte) :
+
+```powershell
+$env:HOTEL_SMTP_HOST = "smtp.gmail.com"
+$env:HOTEL_SMTP_PORT = "587"
+$env:HOTEL_SMTP_SSL = "true"
+$env:HOTEL_SMTP_USER = "votre-adresse@gmail.com"
+$env:HOTEL_SMTP_PASSWORD = "votre-mot-de-passe-application"
+$env:HOTEL_SMTP_FROM = "votre-adresse@gmail.com"
+$env:HOTEL_SMTP_FROM_NAME = "Hotel Reservation"
+```
+
+`HOTEL_SMTP_SSL=true` utilise STARTTLS sur le port 587 et SSL/TLS implicite sur le port 465. Les identifiants ne doivent jamais être commités dans Git.
 
 ## 8. Vérifications effectuées
 
@@ -171,7 +179,7 @@ Dans `appsettings.json` :
 ## 9. Limites connues
 
 - Le schéma est créé avec `EnsureCreatedAsync()` ; aucune migration EF Core n'est fournie.
-- Le SMTP doit être configuré pour recevoir les e-mails.
+- Sans serveur SMTP local ou distant, les e-mails ne sont pas envoyés ; l'échec est journalisé et la réservation reste valide.
 - Les images des chambres sont des SVG de démonstration dans `wwwroot/images`.
 - Les rôles ne sont pas encore utilisés pour masquer des boutons dans le back-office.
 

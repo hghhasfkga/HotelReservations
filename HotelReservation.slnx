@@ -6,4 +6,7 @@
     <Project Path="src/HotelReservation.Infrastructure/HotelReservation.Infrastructure.csproj" />
     <Project Path="src/HotelReservation.Web/HotelReservation.Web.csproj" />
   </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/HotelReservation.SmtpDevServer/HotelReservation.SmtpDevServer.csproj" />
+  </Folder>
 </Solution>

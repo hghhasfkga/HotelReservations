@@ -89,10 +89,12 @@ public sealed class ReservationsController : Controller
             return NotFound();
         }
 
-        if (!User.IsInRole(nameof(UserRole.Admin)) &&
-            !User.IsInRole(nameof(UserRole.Manager)) &&
-            !User.IsInRole(nameof(UserRole.Receptionist)) &&
-            !string.Equals(reservation.Client.Email, User.Identity?.Name, StringComparison.OrdinalIgnoreCase))
+        var clientId = await GetClientIdAsync();
+        var isStaff = User.IsInRole(nameof(UserRole.Admin)) ||
+                      User.IsInRole(nameof(UserRole.Manager)) ||
+                      User.IsInRole(nameof(UserRole.Receptionist));
+
+        if (!isStaff && reservation.Client.Id != clientId)
         {
             return Forbid();
         }

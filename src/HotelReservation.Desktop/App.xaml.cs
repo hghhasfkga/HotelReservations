@@ -18,6 +18,8 @@ public partial class App : System.Windows.Application
 
     protected override async void OnStartup(StartupEventArgs e)
     {
+        ShutdownMode = ShutdownMode.OnExplicitShutdown;
+
         Log.Logger = new LoggerConfiguration()
             .MinimumLevel.Information()
             .WriteTo.File("logs/desktop-.log", rollingInterval: RollingInterval.Day)
@@ -64,6 +66,7 @@ public partial class App : System.Windows.Application
         }
 
         ShowLogin();
+        ShutdownMode = ShutdownMode.OnMainWindowClose;
 
         base.OnStartup(e);
     }
