@@ -1,147 +1,106 @@
-# Rapport de projet — Hotel Reservation
+﻿# Rapport de projet - Hotel Reservation
 
 ## 1. Contexte
 
-Une chaîne hôtelière souhaite informatiser la gestion de ses réservations. Les besoins exprimés couvrent deux publics :
+Une chaine hoteliere souhaite informatiser la gestion de ses reservations. Les besoins exprimes couvrent deux publics :
 
-- le **personnel** (administrateur, manager, réceptionniste) qui utilise un back-office Windows ;
-- les **clients** qui réservent en ligne via un site web.
+- le **personnel** (administrateur, manager, receptionniste) qui utilise un back-office Windows ;
+- les **clients** qui reservent en ligne via un site web.
 
-Le projet doit également produire des bons de réservation PDF avec QR Code, envoyer des confirmations par e-mail, conserver des logs et permettre l'import/export des données.
+Le projet doit egalement produire des bons de reservation PDF avec QR Code, envoyer des confirmations par e-mail, conserver des logs et permettre l'import/export des donnees.
 
 ## 2. Objectifs
 
-1. Construire une application .NET complète, maintenable et testable.
-2. Séparer les responsabilités avec une architecture en couches.
+1. Construire une application .NET complete, maintenable et testable.
+2. Separer les responsabilites avec une architecture en couches.
 3. Utiliser Entity Framework Core avec SQL Server Express.
-4. Fournir une authentification par rôles.
-5. Couvrir les opérations CRUD, la recherche, le filtrage, le tri et la pagination.
-6. Intégrer PDF, QR Code, e-mail asynchrone, logs, Excel/CSV.
-7. Livrer le code source, ce rapport et une présentation.
+4. Fournir une authentification par roles.
+5. Couvrir les operations CRUD, la recherche, le filtrage, le tri et la pagination.
+6. Integrer PDF, QR Code, e-mail asynchrone, logs, Excel/CSV.
+7. Livrer le code source, ce rapport et une presentation.
 
 ## 3. Architecture
 
 ```text
-Domain          Entités métier et énumérations (aucune dépendance technique)
+Domain          Entites metier et enumerations (aucune dependance technique)
    ^
-Application     DTOs, interfaces, services métier, règles de pagination/tri
+Application     DTOs, interfaces, services metier, regles de pagination/tri
    ^
 Infrastructure  EF Core, Identity stores, PDF, QR, SMTP, Excel/CSV, Serilog
    ^
 Web / Desktop   ASP.NET Core MVC (front) et WPF MVVM (back)
 ```
 
-Cette architecture permet de réutiliser exactement la même logique métier dans les deux interfaces. Les services sont enregistrés dans un conteneur DI commun (`AddApplication`, `AddInfrastructure`).
+Cette architecture permet de reutiliser exactement la meme logique metier dans les deux interfaces. Les services sont enregistres dans un conteneur DI commun (`AddApplication`, `AddInfrastructure`).
 
-## 4. Modèle de données
+## 4. Modele de donnees
 
-Les entités principales sont :
+Les entites principales sont :
 
-| Entité | Rôle |
+| Entite | Role |
 |---|---|
-| `ApplicationUser` | Utilisateur Identity (rôle, client associé) |
-| `Client` | Coordonnées du client |
-| `Employee` | Personnel de l'hôtel, éventuellement lié à un utilisateur |
-| `RoomType` | Type de chambre, capacité, prix de base, taille |
-| `RoomImage` | Images d'un type de chambre |
-| `SeasonalRate` | Tarif saisonnier |
-| `Room` | Chambre physique, étage, statut |
-| `Reservation` | Séjour, client, chambre, dates, statut, montant, token QR |
-| `Payment` | Paiement lié à une réservation |
-| `Alert` | Notification pour le personnel |
+| `Client` | profil client (nom, email, telephone, adresse) |
+| `Employee` | employe de l'hotel, lie eventuellement a un compte Identity |
+| `ApplicationUser` | compte Identity avec role et lien optionnel vers Client/Employee |
+| `RoomType` | type de chambre (nom, capacite, tarif de base, description) |
+| `Room` | chambre physique (numero, etage, statut, type) |
+| `RoomImage` | image associee a un type de chambre |
+| `SeasonalRate` | tarif saisonnier par type de chambre et periode |
+| `Reservation` | reservation (client, chambre, dates, statut, montant, QR token) |
+| `Payment` | paiement lie a une reservation |
+| `Alert` | alerte interne (nouvelle reservation, check-in/out, etc.) |
 
-Les relations sont configurées avec EF Core Fluent API (`EntityConfigurations.cs`), avec une précision décimale `decimal(18,2)` et des contraintes d'unicité.
+Relations principales : un `RoomType` a plusieurs `Room`, `RoomImage` et `SeasonalRate` ; une `Reservation` relie un `Client` et une `Room` et possede des `Payment`.
 
-## 5. Implémentation
+## 5. Back-office WPF (MVVM)
 
-### 5.1 Couche Application
+- Connexion avec roles (Admin / Manager / Receptionist).
+- Tableau de bord : reservations, revenus, alertes.
+- CRUD : clients, employes, types de chambres, chambres, images, tarifs saisonniers.
+- Recherche, filtrage, tri, pagination.
+- Reservations : creation, confirmation, check-in, check-out, annulation.
+- Paiements : creation, marquer paye, remboursement.
+- Alertes : creation, lecture, suppression.
+- Export/import Excel et CSV.
+- Bon PDF et QR Code, envoi manuel de l'e-mail de confirmation.
 
-Les services (`ClientService`, `RoomService`, `ReservationService`, `PaymentService`, `EmployeeService`, `AlertService`, `DashboardService`, `AuthService`) encapsulent les règles métier :
+## 6. Front-office Web (MVC)
 
-- contrôle de disponibilité d'une chambre sur une période ;
-- calcul du prix nuit par nuit avec tarifs saisonniers ;
-- transitions de statut : en attente → confirmée → en séjour → terminée ;
-- création d'alertes automatiques ;
-- envoi asynchrone de l'e-mail après création d'une réservation.
+- Inscription / connexion client.
+- Consultation des chambres et disponibilites.
+- Reservation avec controle de chevauchement et calcul du prix (tarifs saisonniers).
+- E-mail de confirmation asynchrone avec PDF joint.
+- Consultation des reservations, PDF et QR Code.
+- Annulation.
+- Interface responsive moderne en HTML/CSS/JS vanilla (sans framework).
 
-La recherche, le tri et la pagination sont générés dynamiquement avec des expressions LINQ (`QueryableExtensions`).
+## 7. Services techniques
 
-### 5.2 Back-office WPF
+- **EF Core / SQL Server Express** : persistance et requetes LINQ.
+- **ASP.NET Core Identity** : authentification et roles.
+- **QuestPDF** : bon de reservation PDF.
+- **QRCoder** : QR Code PNG.
+- **MailKit/MimeKit** : envoi SMTP (capture locale par defaut).
+- **ClosedXML** : export/import Excel.
+- **Serilog** : logs fichiers.
 
-Le back-office suit le pattern MVVM avec `CommunityToolkit.Mvvm` :
+## 8. Securite et bonnes pratiques
 
-- `LoginView` / `LoginViewModel` ;
-- `MainWindow` / `MainViewModel` (navigation) ;
-- vues et view models : tableau de bord, clients, chambres, réservations, paiements, employés, alertes.
+- Mots de passe hashes par Identity.
+- Roles separes (client / personnel).
+- Portail web reserve aux clients ; back-office reserve au personnel.
+- Validation des donnees cote serveur.
+- Pas de secrets SMTP commites (variables d'environnement).
 
-La navigation crée un scope DI par écran. Les fichiers Excel/CSV sont choisis via `FileDialogService`. Le QR Code est converti en image WPF via un converter.
+## 9. Verification
 
-### 5.3 Front-office MVC
+- Build : `dotnet build HotelReservation.slnx` (0 avertissement, 0 erreur).
+- Parcours web verifie : navigation, login client, reservation, PDF, QR, e-mail local.
+- Presentation : `docs/Presentation.pptx` (12 slides).
 
-Le front-office propose :
+## 10. Limites et ameliorations
 
-- inscription et connexion ;
-- liste des types de chambres et recherche de disponibilité ;
-- création de réservation ;
-- consultation des réservations du client ;
-- téléchargement du bon PDF et du QR Code ;
-- annulation.
-
-Les actions sensibles utilisent le token antiforgery et les contrôleurs sont protégés par `[Authorize]`.
-
-### 5.4 Services techniques
-
-| Service | Technologie |
-|---|---|
-| PDF | QuestPDF |
-| QR Code | QRCoder |
-| E-mail | MailKit + MimeKit |
-| Excel | ClosedXML |
-| CSV | Parser custom |
-| Logs | Serilog fichier quotidien |
-| Base | EF Core 10 + SQL Server Express |
-
-## 6. Installation
-
-Voir le `README.md` à la racine. En résumé :
-
-```powershell
-dotnet restore HotelReservation.slnx
-dotnet build HotelReservation.slnx
-dotnet run --project src/HotelReservation.Web/HotelReservation.Web.csproj
-dotnet run --project src/HotelReservation.Desktop/HotelReservation.Desktop.csproj
-```
-
-La base `HotelReservation` est créée automatiquement sur l'instance `SQLEXPRESS`.
-
-## 7. Tests réalisés
-
-| Test | Résultat |
-|---|---|
-| Build de la solution complète | 0 erreur, 0 avertissement |
-| Création du schéma SQL Server Express | OK |
-| Seed des rôles, utilisateurs et données de démo | OK |
-| Accès aux pages publiques (`/`, `/Rooms`, `/Rooms/Availability`) | HTTP 200 |
-| Protection de `/Reservations/Mine` | HTTP 302 vers login |
-| Connexion avec `client@hotel.demo` | HTTP 302 |
-| Création d'une réservation | HTTP 302 vers détails |
-| Génération du PDF | HTTP 200, `application/pdf` |
-| Génération du QR Code | HTTP 200, `image/png` |
-| Logs applicatifs | fichiers `web-.log` / `desktop-.log` |
-
-## 8. Résultats
-
-L'application répond à l'ensemble des besoins fonctionnels : gestion hôtelière complète côté personnel, réservation en ligne côté client, documents PDF/QR, e-mails, logs, import/export et tableaux de bord. La séparation en couches rend le code réutilisable et facilite les évolutions.
-
-## 9. Limites et améliorations possibles
-
-- Remplacer `EnsureCreatedAsync()` par des migrations EF Core pour les environnements de production.
-- Ajouter des tests unitaires et d'intégration automatisés.
-- Masquer les écrans selon les rôles dans le back-office.
-- Remplacer les images SVG de démonstration par de vraies photos.
-- Configurer un serveur SMTP réel pour les confirmations.
-- Ajouter un tableau de bord graphique avec courbes de revenus.
-
-## 10. Conclusion
-
-Le projet livré est une base complète et cohérente pour une application hôtelière .NET. Il combine WPF, ASP.NET Core MVC, EF Core, Identity et services techniques dans une architecture propre. Les vérifications effectuées confirment que le cycle complet inscription → connexion → réservation → PDF/QR fonctionne sur SQL Server Express.
+- Ajouter des migrations EF Core (`dotnet ef migrations`).
+- Ajouter des tests unitaires/integration.
+- Ajouter un deploiement Docker/CI complet.
+- Ajouter la gestion fine des permissions par ecran dans le back-office.

@@ -1,102 +1,70 @@
-# Plan de présentation — Hotel Reservation
+﻿# Plan de presentation - Hotel Reservation
 
-Ce fichier décrit les slides générés dans `Presentation.pptx`.
-Pour régénérer le fichier (aucun PowerPoint requis) :
+Ce fichier decrit les slides du livrable `Presentation.pptx`.
+Pour regenerer le PPTX (aucun PowerPoint requis) :
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File docs/generate-presentation.ps1
 ```
 
-## Slide 1 — Titre
-
+## Slide 1 - Titre
 **Hotel Reservation**  
-Application hôtelière .NET complète — WPF MVVM + ASP.NET Core MVC + EF Core
+Application hoteliere .NET complete - WPF MVVM + ASP.NET Core MVC + EF Core
 
-## Slide 2 — Contexte et objectifs
-
-- Informatiser les réservations d'un hôtel.
+## Slide 2 - Contexte et objectifs
+- Informatiser les reservations d'un hotel.
 - Deux publics : personnel (back-office Windows) et clients (web).
-- Centraliser la logique métier dans une couche réutilisable.
+- Centraliser la logique metier dans une couche reutilisable.
 - Produire PDF, QR Code, e-mails, logs, import/export.
 
-## Slide 3 — Architecture globale
-
-- Domain : entités et énumérations.
-- Application : DTOs, services, interfaces, règles de requête.
+## Slide 3 - Architecture globale
+- Domain : entites et enumerations.
+- Application : DTOs, services, interfaces, regles de requete.
 - Infrastructure : EF Core, Identity, PDF, QR, SMTP, Excel/CSV, Serilog.
 - Web : ASP.NET Core MVC (front-office).
 - Desktop : WPF MVVM (back-office).
 
-## Slide 4 — Modèle de données
-
+## Slide 4 - Modele de donnees
 - Client, Employee, ApplicationUser.
 - RoomType, RoomImage, SeasonalRate, Room.
 - Reservation, Payment, Alert.
-- Relations et contraintes configurées en Fluent API.
+- Relations et contraintes configurees en Fluent API.
 
-## Slide 5 — Back-office WPF
+## Slide 5 - Back-office WPF
+- Connexion avec roles.
+- Tableau de bord : reservations, revenus, alertes.
+- CRUD clients/chambres/tarifs/employes/reservations/paiements.
+- Recherche, filtrage, tri, pagination.
+- Export/import Excel/CSV.
 
-- Connexion avec rôles.
-- Tableau de bord : réservations, revenus, alertes.
-- CRUD clients, employés, chambres, tarifs, images.
-- Suivi des réservations et paiements.
-- Navigation MVVM avec CommunityToolkit.
+## Slide 6 - Front-office Web
+- Inscription/connexion client.
+- Consultation des chambres et disponibilites.
+- Reservation avec controle de disponibilite.
+- Consultation/annulation des reservations.
+- Interface moderne HTML/CSS/JS vanilla (sans framework).
 
-## Slide 6 — Front-office MVC
+## Slide 7 - Services techniques
+- EF Core + SQL Server Express.
+- Identity + roles.
+- QuestPDF (bon PDF).
+- QRCoder (QR Code).
+- MailKit (SMTP local de capture).
+- Serilog (logs).
 
-- Inscription et connexion client.
-- Recherche de chambres disponibles.
-- Réservation avec calcul du prix et contrôle des chevauchements.
-- Consultation, annulation, PDF et QR Code.
+## Slide 8 - Securite
+- Hash des mots de passe.
+- Separation client / personnel.
+- Validation serveur.
+- Secrets SMTP hors du code (variables d'environnement).
 
-## Slide 7 — Services transversaux
+## Slide 9 - Demonstration
+- Lancer SMTP local + Web + Desktop.
+- Creer une reservation client.
+- Verifier PDF, QR Code et e-mail `.eml`.
+- Gerer la reservation depuis le back-office.
 
-- QuestPDF : bon de réservation.
-- QRCoder : QR Code de check-in.
-- MailKit : confirmation asynchrone avec PDF joint.
-- ClosedXML / CSV : import et export.
-- Serilog : logs quotidiens.
-
-## Slide 8 — Authentification et sécurité
-
-- ASP.NET Core Identity avec clés `int`.
-- Rôles : Admin, Manager, Receptionist, Client.
-- Cookies d'authentification.
-- Token antiforgery sur les formulaires.
-- Accès aux réservations filtré par utilisateur ou rôle.
-
-## Slide 9 — Installation
-
-```powershell
-dotnet restore HotelReservation.slnx
-dotnet build HotelReservation.slnx
-dotnet run --project src/HotelReservation.Web/HotelReservation.Web.csproj
-dotnet run --project src/HotelReservation.Desktop/HotelReservation.Desktop.csproj
-```
-
-Base : `Server=.\SQLEXPRESS;Database=HotelReservation;...`
-
-## Slide 10 — Tests et résultats
-
-- Build : 0 erreur, 0 avertissement.
-- Pages publiques : HTTP 200.
-- Route privée : redirection vers login.
-- Connexion + création de réservation : OK.
-- PDF : HTTP 200 `application/pdf`.
-- QR : HTTP 200 `image/png`.
-- Seed SQL Server Express : OK.
-
-## Slide 11 — Limites et améliorations
-
-- Migrations EF Core à ajouter pour la production.
-- Tests automatisés à étendre.
-- Visibilité des écrans selon les rôles.
-- Vraies photos de chambres et SMTP réel.
-- Graphiques de revenus dans le tableau de bord.
-
-## Slide 12 — Conclusion
-
-- Application complète et fonctionnelle.
-- Architecture propre et réutilisable.
-- Cycle réservation → confirmation → PDF/QR validé.
-- Prête pour évolution et mise en production.
+## Slide 10 - Conclusion
+- Objectifs du cahier des charges couverts.
+- Architecture propre et evolutive.
+- Pistes : migrations EF Core, tests automatises, deploiement.

@@ -1,43 +1,50 @@
-# Hotel Reservation — projet .NET complet
+﻿# Hotel Reservation - Projet .NET complet
 
-Application de gestion hôtelière composée de :
+Application de gestion hoteliere composee de :
 
 - un **back-office WPF MVVM** pour le personnel ;
 - un **front-office ASP.NET Core MVC** pour les clients ;
-- une **couche métier** réutilisable ;
-- un **accès aux données EF Core / SQL Server Express** ;
-- une **authentification ASP.NET Core Identity** avec rôles ;
-- la génération de **PDF**, de **QR Code**, l'envoi d'e-mails, les **logs**, et l'**import/export Excel & CSV**.
+- une **couche metier** reutilisable ;
+- un **acces aux donnees EF Core / SQL Server Express** ;
+- une **authentification ASP.NET Core Identity** avec roles ;
+- la generation de **PDF**, de **QR Code**, l'envoi d'e-mails, les **logs**, et l'**import/export Excel & CSV**.
 
 ## 1. Structure de la solution
 
 ```text
 HotelReservation/
-├── HotelReservation.slnx
-├── README.md
-├── docs/
-│   ├── RAPPORT.md
-│   ├── PRESENTATION.md
-│   ├── Presentation.pptx          (généré par docs/generate-presentation.ps1)
-│   └── generate-presentation.ps1
-└── src/
-    ├── HotelReservation.Domain/       Entités, énumérations
-    ├── HotelReservation.Application/  DTOs, services métier, interfaces
-    ├── HotelReservation.Infrastructure/ EF Core, Identity stores, PDF/QR/email/Excel/CSV, logs
-    ├── HotelReservation.Web/          MVC front-office
-    └── HotelReservation.Desktop/      WPF back-office MVVM
+  HotelReservation.slnx
+  README.md
+  LICENSE
+  .editorconfig
+  .gitattributes
+  .github/
+  docs/
+    RAPPORT.md
+    PRESENTATION.md
+    Presentation.pptx
+    generate-presentation.ps1
+  scripts/
+    run.ps1
+  tools/
+    HotelReservation.SmtpDevServer/
+  src/
+    HotelReservation.Domain/          Entites, enumerations
+    HotelReservation.Application/     DTOs, services metier, interfaces
+    HotelReservation.Infrastructure/  EF Core, Identity, PDF/QR/email/Excel/CSV, logs
+    HotelReservation.Web/             MVC front-office (client)
+    HotelReservation.Desktop/         WPF back-office MVVM (personnel)
 ```
 
-## 2. Prérequis
+## 2. Prerequis
 
 - .NET 10 SDK
-- SQL Server Express (instance `SQLEXPRESS`) — Windows Authentication
-- Git (facultatif)
-- PowerShell 5+ (facultatif, pour régénérer `docs/Presentation.pptx` — aucun Office requis)
+- SQL Server Express (instance `SQLEXPRESS`) - Windows Authentication
+- PowerShell 5+ (optionnel, pour regenerer `docs/Presentation.pptx`)
 
-## 3. Configuration de la base de données
+## 3. Configuration de la base de donnees
 
-La chaîne de connexion utilisée dans `appsettings.json` (Web et Desktop) est :
+La chaine de connexion utilisee dans `appsettings.json` (Web et Desktop) est :
 
 ```json
 "ConnectionStrings": {
@@ -45,114 +52,115 @@ La chaîne de connexion utilisée dans `appsettings.json` (Web et Desktop) est :
 }
 ```
 
-Au premier démarrage, `DbInitializer` :
+Au premier demarrage, `DbInitializer` :
 
-1. crée la base avec `EnsureCreatedAsync()` ;
-2. crée les rôles `Admin`, `Manager`, `Receptionist`, `Client` ;
-3. insère des données de démonstration (clients, types de chambres, chambres, tarifs, réservations, paiements, alertes, employés) ;
-4. crée les comptes de démonstration ci-dessous.
+1. cree la base avec `EnsureCreatedAsync()` ;
+2. cree les roles `Admin`, `Manager`, `Receptionist`, `Client` ;
+3. insere des donnees de demonstration (clients, types de chambres, chambres, tarifs, reservations, paiements, alertes, employes) ;
+4. cree les comptes de demonstration ci-dessous.
 
-> Si le schéma change pendant le développement, supprimez la base puis relancez l'application :
+> Si le schema change pendant le developpement, supprimez la base puis relancez l'application :
 > `sqlcmd -S .\SQLEXPRESS -E -Q "IF DB_ID('HotelReservation') IS NOT NULL DROP DATABASE [HotelReservation]"`
 
-## 4. Comptes de démonstration
+## 4. Comptes de demonstration
 
-| Rôle | E-mail | Mot de passe |
-|---|---|---|
-| Admin | `admin@hotel.demo` | `Admin@123` |
-| Manager | `manager@hotel.demo` | `Manager@123` |
-| Réception | `reception@hotel.demo` | `Reception@123` |
-| Client | `client@hotel.demo` | `Client@123` |
+| Role | E-mail | Mot de passe | Acces |
+|---|---|---|---|
+| Admin | `admin@hotel.demo` | `Admin@123` | Desktop |
+| Manager | `manager@hotel.demo` | `Manager@123` | Desktop |
+| Reception | `reception@hotel.demo` | `Reception@123` | Desktop |
+| Client | `client@hotel.demo` | `Client@123` | Web |
 
-> Le front-office Web est réservé aux comptes **Client**. Les comptes Admin, Manager et Réception utilisent uniquement le back-office WPF.
+> Le front-office Web est reserve aux comptes **Client**. Les comptes Admin, Manager et Reception utilisent uniquement le back-office WPF.
 
-## 5. Build et exécution
+## 5. Build et execution
 
-Depuis le dossier `HotelReservation/` :
+Depuis la racine du projet :
 
 ```powershell
 dotnet restore HotelReservation.slnx
 dotnet build HotelReservation.slnx
 ```
 
-### Front-office MVC
+### Front-office MVC (clients)
 
 ```powershell
-dotnet run --project src/HotelReservation.Web/HotelReservation.Web.csproj
+dotnet run --project src/HotelReservation.Web/HotelReservation.Web.csproj --urls http://127.0.0.1:5032
 ```
 
-Ouvrir ensuite `http://localhost:5032`.
+Ouvrir ensuite `http://127.0.0.1:5032`.
 
 Routes principales :
 
-- `/` — accueil
-- `/Rooms` — types de chambres
-- `/Rooms/Availability` — recherche de disponibilité
-- `/Reservations/Create` — réserver (client connecté)
-- `/Reservations/Mine` — mes réservations
-- `/Reservations/Pdf/{id}` — bon de réservation PDF
-- `/Reservations/Qr/{id}` — QR Code PNG
+- `/` - accueil
+- `/Rooms` - types de chambres
+- `/Rooms/Availability` - recherche de disponibilite
+- `/Reservations/Create` - reserver (client connecte)
+- `/Reservations/Mine` - mes reservations
+- `/Reservations/Pdf/{id}` - bon de reservation PDF
+- `/Reservations/Qr/{id}` - QR Code PNG
 - `/Account/Register`, `/Account/Login`
 
-### Back-office WPF
+### Back-office WPF (personnel)
 
 ```powershell
 dotnet run --project src/HotelReservation.Desktop/HotelReservation.Desktop.csproj
 ```
 
-Écrans disponibles : tableau de bord, clients, chambres & tarifs, réservations, paiements, employés, alertes, import/export clients et réservations.
+Ecrans disponibles : tableau de bord, clients, chambres & tarifs, reservations, paiements, employes, alertes, import/export.
 
-## 6. Fonctionnalités
+## 6. Fonctionnalites
 
 ### Back-office WPF (MVVM)
 
-- connexion avec rôles ;
-- tableau de bord (réservations, clients, chambres, revenus, alertes) ;
-- CRUD clients, employés, types de chambres, chambres, images, tarifs saisonniers ;
+- connexion avec roles ;
+- tableau de bord (reservations, clients, chambres, revenus, alertes) ;
+- CRUD clients, employes, types de chambres, chambres, images, tarifs saisonniers ;
 - recherche, filtrage, tri et pagination ;
-- recherche de disponibilité ;
-- création et suivi des réservations (confirmation, check-in, check-out, annulation) ;
-- gestion des paiements (création, marquer payé, remboursement) ;
-- alertes (création, lecture, suppression) ;
+- recherche de disponibilite ;
+- creation et suivi des reservations (confirmation, check-in, check-out, annulation) ;
+- gestion des paiements (creation, marquer paye, remboursement) ;
+- alertes (creation, lecture, suppression) ;
 - export/import Excel et CSV ;
-- téléchargement du bon PDF et du QR Code ;
+- telechargement du bon PDF et du QR Code ;
 - envoi manuel de l'e-mail de confirmation ;
-- déconnexion.
+- deconnexion.
 
 ### Front-office MVC
 
-- inscription d'un client avec création du compte Identity ;
-- connexion / déconnexion ;
-- consultation des chambres et disponibilité ;
-- réservation avec contrôle de chevauchement et calcul du prix (tarifs saisonniers) ;
+- inscription d'un client avec creation du compte Identity ;
+- connexion / deconnexion ;
+- consultation des chambres et disponibilite ;
+- reservation avec controle de chevauchement et calcul du prix (tarifs saisonniers) ;
 - envoi asynchrone de l'e-mail de confirmation avec PDF joint ;
-- consulération des réservations, PDF et QR Code ;
-- annulation d'une réservation.
+- consultation des reservations, PDF et QR Code ;
+- annulation d'une reservation ;
+- interface responsive moderne en **HTML/CSS/JS vanilla** (sans framework frontend).
 
 ### Technique
 
 - Entity Framework Core + SQL Server Express ;
-- ASP.NET Core Identity (clés `int`) ;
+- ASP.NET Core Identity (cles `int`) ;
 - Serilog (fichiers `logs/web-.log` et `logs/desktop-.log`) ;
-- QuestPDF pour les bons de réservation ;
+- QuestPDF pour les bons de reservation ;
 - QRCoder pour les QR Codes ;
 - MailKit/MimeKit pour SMTP ;
-- ClosedXML pour Excel, parser CSV maison ;
+- ClosedXML pour Excel, parser CSV ;
 - CommunityToolkit.Mvvm pour WPF.
 
-## 7. Configuration SMTP
+## 7. Configuration SMTP (local, sans Gmail)
 
-Par défaut, le projet utilise un serveur SMTP local de capture sur `127.0.0.1:2525`. Aucun compte Gmail ni boîte mail réelle n'est nécessaire pour la démonstration : chaque confirmation est enregistrée dans `logs/emails/*.eml` avec le bon de réservation PDF joint.
+Par defaut, le projet utilise un serveur SMTP local de capture sur `127.0.0.1:2525`. Aucun compte Gmail ni boite mail reelle n'est necessaire : chaque confirmation est enregistree dans `logs/emails/*.eml` avec le bon de reservation PDF joint.
 
-Depuis la racine du dépôt, démarrer le serveur de capture :
+Demarrer le serveur de capture depuis la racine du projet :
 
 ```powershell
 dotnet run --project tools/HotelReservation.SmtpDevServer/HotelReservation.SmtpDevServer.csproj -- logs/emails 2525
 ```
 
-Puis créer une réservation depuis le front-office ou le back-office. Le fichier `.eml` généré contient l'expéditeur, le destinataire, le sujet, le corps HTML et la pièce jointe PDF.
+Puis creer une reservation depuis le front-office ou le back-office. Ouvrez le fichier `.eml` genere avec Windows Mail/Outlook/Thunderbird pour voir le message et la piece jointe.
 
-Pour utiliser un vrai compte Gmail plus tard, ne modifiez pas `appsettings.json` avec un mot de passe. Utilisez des variables d'environnement (et un **mot de passe d'application** Gmail, pas le mot de passe du compte) :
+Pour utiliser un vrai SMTP plus tard, ne mettez pas de mot de passe dans `appsettings.json`. Utilisez des variables d'environnement :
 
 ```powershell
 $env:HOTEL_SMTP_HOST = "smtp.gmail.com"
@@ -164,39 +172,24 @@ $env:HOTEL_SMTP_FROM = "votre-adresse@gmail.com"
 $env:HOTEL_SMTP_FROM_NAME = "Hotel Reservation"
 ```
 
-`HOTEL_SMTP_SSL=true` utilise STARTTLS sur le port 587 et SSL/TLS implicite sur le port 465. Les identifiants ne doivent jamais être commités dans Git.
+`HOTEL_SMTP_SSL=true` utilise STARTTLS sur le port 587 et SSL/TLS implicite sur le port 465. Les identifiants ne doivent jamais etre commites dans Git.
 
-## 8. Vérifications effectuées
+## 8. Verifications effectuees
 
-- `dotnet build HotelReservation.slnx` → **0 warning, 0 error**.
-- Démarrage web avec création du schéma et seed SQL Server Express.
-- `GET /`, `/Account/Login`, `/Rooms`, `/Rooms/Availability` → **200**.
-- `GET /Reservations/Mine` non authentifié → **302** vers `/Account/Login`.
-- Connexion client, création de réservation → **302** vers les détails.
-- `GET /Reservations/Pdf/{id}` → **200 application/pdf** (~70 Ko).
-- `GET /Reservations/Qr/{id}` → **200 image/png**.
-- Comptage après seed : 4 utilisateurs, 3 clients, 3 types, 10 chambres, réservations, paiements et alertes présents.
-- `docs/Presentation.pptx` validé avec Open XML Validator (**0 erreur**) et ouvert dans PowerPoint (**12 slides**).
+- `dotnet build HotelReservation.slnx` : **0 warning, 0 erreur**.
+- Demarrage web avec creation du schema et seed SQL Server Express.
+- Navigation web verifiee : accueil, chambres, disponibilite, login, reservation, details, PDF, QR.
+- Connexion client, creation de reservation : PDF/QR generes et e-mail capture en local (`.eml`).
+- Comptes de demonstration et roles verifies.
+- `docs/Presentation.pptx` valide (Open XML Validator) et ouvert dans PowerPoint (12 slides).
 
 ## 9. Limites connues
 
-- Le schéma est créé avec `EnsureCreatedAsync()` ; aucune migration EF Core n'est fournie.
-- Sans serveur SMTP local ou distant, les e-mails ne sont pas envoyés ; l'échec est journalisé et la réservation reste valide.
-- Les images des chambres sont des SVG de démonstration dans `wwwroot/images`.
-- Les rôles ne sont pas encore utilisés pour masquer des boutons dans le back-office.
+- Le schema est cree avec `EnsureCreatedAsync()` ; aucune migration EF Core n'est fournie.
+- Sans serveur SMTP local ou distant, les e-mails ne sont pas envoyes ; l'echec est journalise et la reservation reste valide.
+- Les images des chambres sont des fichiers de demonstration dans `wwwroot/images`.
+- Le back-office WPF necessite Windows.
 
-## 10. GitHub
+## 10. Depot GitHub
 
-Dépôt : **https://github.com/hghhasfkga/HotelReservations**
-
-```powershell
-cd HotelReservation
-git init
-git add .
-git commit -m "Initial commit - Hotel Reservation"
-git remote add origin https://github.com/<USER>/<REPO>.git
-git branch -M main
-git push -u origin main
-```
-
-Le lien GitHub final dépend du compte et du dépôt créés côté utilisateur.
+Depot : **https://github.com/hghhasfkga/HotelReservations**
