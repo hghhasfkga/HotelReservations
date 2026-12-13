@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using HotelReservation.Application.Common;
 using HotelReservation.Application.Dtos;
 using HotelReservation.Application.Interfaces;
+using HotelReservation.Desktop.Models;
 using System.Collections.ObjectModel;
 using System.Windows;
 
@@ -15,6 +16,7 @@ public sealed partial class ClientsViewModel : ObservableObject
     [ObservableProperty] private ObservableCollection<ClientDto> clients = new();
     [ObservableProperty] private ClientDto? selectedClient;
     [ObservableProperty] private string search = string.Empty;
+    [ObservableProperty] private SortOption? selectedSortOption;
     [ObservableProperty] private int page = 1;
     [ObservableProperty] private int totalPages = 1;
     [ObservableProperty] private string status = string.Empty;
@@ -27,20 +29,45 @@ public sealed partial class ClientsViewModel : ObservableObject
     [ObservableProperty] private string address = string.Empty;
     [ObservableProperty] private string city = string.Empty;
 
+    public IReadOnlyList<SortOption> SortOptions { get; } = new[]
+    {
+        new SortOption("Nom (A-Z)", "name"),
+        new SortOption("Nom (Z-A)", "name", true),
+        new SortOption("E-mail (A-Z)", "email"),
+        new SortOption("Plus récents", "created", true)
+    };
+
     public ClientsViewModel(IClientService clients)
     {
         _clients = clients;
+        SelectedSortOption = SortOptions[0];
+    }
+
+    partial void OnSearchChanged(string value)
+    {
+        Page = 1;
         _ = LoadAsync();
     }
 
-    partial void OnSearchChanged(string value) => _ = LoadAsync();
+    partial void OnSelectedSortOptionChanged(SortOption? value)
+    {
+        Page = 1;
+        _ = LoadAsync();
+    }
 
     [RelayCommand]
     private async Task LoadAsync()
     {
         try
         {
-            var result = await _clients.GetAllAsync(new PagedQuery { Page = Page, PageSize = 12, Search = Search, SortBy = "name" });
+            var result = await _clients.GetAllAsync(new PagedQuery
+            {
+                Page = Page,
+                PageSize = 12,
+                Search = Search,
+                SortBy = SelectedSortOption?.Key ?? "name",
+                Descending = SelectedSortOption?.Descending ?? false
+            });
             Clients = new ObservableCollection<ClientDto>(result.Items);
             TotalPages = Math.Max(1, result.TotalPages);
             Status = $"{result.TotalCount} client(s)";

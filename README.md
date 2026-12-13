@@ -107,7 +107,7 @@ Routes principales :
 dotnet run --project src/HotelReservation.Desktop/HotelReservation.Desktop.csproj
 ```
 
-Ecrans disponibles : tableau de bord, clients, chambres & tarifs, reservations, paiements, employes, alertes, import/export.
+Ecrans disponibles : tableau de bord, clients, chambres & tarifs, reservations, paiements, employes, utilisateurs (admin), alertes, import/export.
 
 ## 6. Fonctionnalites
 
@@ -116,6 +116,7 @@ Ecrans disponibles : tableau de bord, clients, chambres & tarifs, reservations, 
 - connexion avec roles ;
 - tableau de bord (reservations, clients, chambres, revenus, alertes) ;
 - CRUD clients, employes, types de chambres, chambres, images, tarifs saisonniers ;
+- gestion des comptes du personnel (creation, roles Admin/Manager/Receptionniste, activation/desactivation, liaison a un employe) ;
 - recherche, filtrage, tri et pagination ;
 - recherche de disponibilite ;
 - creation et suivi des reservations (confirmation, check-in, check-out, annulation) ;

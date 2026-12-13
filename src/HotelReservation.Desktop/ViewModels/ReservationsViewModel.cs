@@ -33,6 +33,7 @@ public sealed partial class ReservationsViewModel : ObservableObject
     [ObservableProperty] private DateTime? fromFilter;
     [ObservableProperty] private DateTime? toFilter;
     [ObservableProperty] private FilterOption<ReservationStatus>? selectedStatusOption;
+    [ObservableProperty] private SortOption? selectedSortOption;
     [ObservableProperty] private int page = 1;
     [ObservableProperty] private int totalPages = 1;
     [ObservableProperty] private string status = string.Empty;
@@ -46,6 +47,16 @@ public sealed partial class ReservationsViewModel : ObservableObject
     [ObservableProperty] private string emailRecipient = string.Empty;
 
     public IReadOnlyList<FilterOption<ReservationStatus>> StatusOptions { get; } = BuildStatusOptions();
+
+    public IReadOnlyList<SortOption> SortOptions { get; } = new[]
+    {
+        new SortOption("Plus récentes", "created", true),
+        new SortOption("Code (A-Z)", "code"),
+        new SortOption("Client (A-Z)", "client"),
+        new SortOption("Arrivée (proche)", "checkin"),
+        new SortOption("Montant (décroissant)", "amount", true),
+        new SortOption("Statut", "status")
+    };
 
     public ReservationsViewModel(
         IReservationService reservations,
@@ -61,10 +72,12 @@ public sealed partial class ReservationsViewModel : ObservableObject
         _exchange = exchange;
         _emails = emails;
         _session = session;
-        _ = LoadAsync();
+        SelectedSortOption = SortOptions[0];
     }
 
     partial void OnSearchChanged(string value) => ResetAndLoad();
+
+    partial void OnSelectedSortOptionChanged(SortOption? value) => ResetAndLoad();
 
     partial void OnFromFilterChanged(DateTime? value) => ResetAndLoad();
 
@@ -82,8 +95,8 @@ public sealed partial class ReservationsViewModel : ObservableObject
                 Page = Page,
                 PageSize = 20,
                 Search = Search,
-                SortBy = "created",
-                Descending = true,
+                SortBy = SelectedSortOption?.Key ?? "created",
+                Descending = SelectedSortOption?.Descending ?? true,
                 Status = SelectedStatusOption?.Value,
                 From = FromFilter,
                 To = ToFilter

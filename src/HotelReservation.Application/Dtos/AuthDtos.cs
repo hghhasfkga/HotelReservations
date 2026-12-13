@@ -4,6 +4,29 @@ public record LoginRequest(string Email, string Password, bool RememberMe = fals
 
 public record RegisterRequest(string FullName, string Email, string Password, string Phone);
 
+public record CreateStaffUserRequest(
+    string FullName,
+    string Email,
+    string Password,
+    string Role,
+    int? EmployeeId = null);
+
+public record UserAccountDto(
+    int Id,
+    string Email,
+    string FullName,
+    IReadOnlyList<string> Roles,
+    bool IsActive,
+    int? EmployeeId,
+    string? EmployeeName)
+{
+    public string RolesText => Roles.Count == 0 ? "-" : string.Join(", ", Roles);
+
+    public string EmployeeText => EmployeeName ?? "-";
+
+    public string StatusText => IsActive ? "Actif" : "Désactivé";
+}
+
 public record AuthResult(
     bool Succeeded,
     string? Error,

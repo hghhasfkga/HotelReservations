@@ -8,7 +8,10 @@ public record EmployeeDto(
     string? Phone,
     bool IsActive,
     int? UserId,
-    DateTime CreatedAt);
+    DateTime CreatedAt)
+{
+    public string FullName => $"{FirstName} {LastName}".Trim();
+}
 
 public record CreateEmployeeRequest(
     string FirstName,

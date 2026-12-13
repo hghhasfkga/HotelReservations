@@ -34,6 +34,7 @@ Application hoteliere .NET complete - WPF MVVM + ASP.NET Core MVC + EF Core
 - Connexion avec roles.
 - Tableau de bord : reservations, revenus, alertes.
 - CRUD clients/chambres/tarifs/employes/reservations/paiements.
+- Gestion des comptes du personnel : creation, roles, activation/desactivation.
 - Recherche, filtrage, tri, pagination.
 - Export/import Excel/CSV.
 

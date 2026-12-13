@@ -27,6 +27,11 @@ public sealed class AuthService : IAuthService
             return AuthResult.Failure("Email ou mot de passe incorrect.");
         }
 
+        if (await _userManager.IsLockedOutAsync(user))
+        {
+            return AuthResult.Failure("Ce compte est désactivé. Contactez un administrateur.");
+        }
+
         if (!await _userManager.IsEmailConfirmedAsync(user))
         {
             return AuthResult.Failure("Veuillez confirmer votre adresse email.");
@@ -83,6 +88,131 @@ public sealed class AuthService : IAuthService
             user.Email!,
             user.FullName,
             new[] { nameof(UserRole.Client) });
+    }
+
+    public async Task<IReadOnlyList<UserAccountDto>> GetStaffUsersAsync(CancellationToken cancellationToken = default)
+    {
+        var users = await _userManager.Users
+            .OrderBy(u => u.FullName)
+            .ToListAsync(cancellationToken);
+
+        var employees = await _unitOfWork.Repository<Employee>()
+            .Query()
+            .Where(e => e.UserId != null)
+            .Select(e => new { e.Id, UserId = e.UserId!.Value, e.FirstName, e.LastName })
+            .ToListAsync(cancellationToken);
+
+        var employeeByUser = employees.ToDictionary(e => e.UserId);
+
+        var result = new List<UserAccountDto>();
+        foreach (var user in users)
+        {
+            var roles = await _userManager.GetRolesAsync(user);
+            if (!roles.Any(role =>
+                    role == nameof(UserRole.Admin) ||
+                    role == nameof(UserRole.Manager) ||
+                    role == nameof(UserRole.Receptionist)))
+            {
+                continue;
+            }
+
+            employeeByUser.TryGetValue(user.Id, out var employee);
+            result.Add(new UserAccountDto(
+                user.Id,
+                user.Email ?? string.Empty,
+                user.FullName,
+                roles.ToArray(),
+                !user.LockoutEnd.HasValue || user.LockoutEnd <= DateTimeOffset.UtcNow,
+                employee?.Id,
+                employee is null ? null : $"{employee.FirstName} {employee.LastName}"));
+        }
+
+        return result;
+    }
+
+    public async Task<AuthResult> CreateStaffUserAsync(
+        CreateStaffUserRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        if (!Enum.TryParse<UserRole>(request.Role, ignoreCase: true, out var role) ||
+            role is not (UserRole.Admin or UserRole.Manager or UserRole.Receptionist))
+        {
+            return AuthResult.Failure("Rôle invalide. Choisissez Admin, Manager ou Receptionist.");
+        }
+
+        var email = request.Email.Trim();
+        if (string.IsNullOrWhiteSpace(request.FullName) || string.IsNullOrWhiteSpace(email))
+        {
+            return AuthResult.Failure("Le nom complet et l'email sont obligatoires.");
+        }
+
+        if (await _userManager.FindByEmailAsync(email) is not null)
+        {
+            return AuthResult.Failure("Cet email est déjà utilisé.");
+        }
+
+        var user = new ApplicationUser
+        {
+            UserName = email,
+            Email = email,
+            FullName = request.FullName.Trim(),
+            EmailConfirmed = true
+        };
+
+        var result = await _userManager.CreateAsync(user, request.Password);
+        if (!result.Succeeded)
+        {
+            return AuthResult.Failure(string.Join(" ", result.Errors.Select(e => e.Description)));
+        }
+
+        var roleResult = await _userManager.AddToRoleAsync(user, role.ToString());
+        if (!roleResult.Succeeded)
+        {
+            await _userManager.DeleteAsync(user);
+            return AuthResult.Failure(string.Join(" ", roleResult.Errors.Select(e => e.Description)));
+        }
+
+        if (request.EmployeeId.HasValue)
+        {
+            var employees = _unitOfWork.Repository<Employee>();
+            var employee = await employees.GetByIdAsync(request.EmployeeId.Value, cancellationToken);
+            if (employee is not null)
+            {
+                employee.UserId = user.Id;
+                employee.IsActive = true;
+                employees.Update(employee);
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
+            }
+        }
+
+        return new AuthResult(
+            true,
+            null,
+            user.Id,
+            user.Email!,
+            user.FullName,
+            new[] { role.ToString() });
+    }
+
+    public async Task SetUserActiveAsync(int userId, bool isActive, CancellationToken cancellationToken = default)
+    {
+        var user = await _userManager.FindByIdAsync(userId.ToString())
+                   ?? throw new AppException("Utilisateur introuvable.");
+
+        await _userManager.SetLockoutEnabledAsync(user, true);
+        await _userManager.SetLockoutEndDateAsync(
+            user,
+            isActive ? null : DateTimeOffset.MaxValue);
+
+        var employees = _unitOfWork.Repository<Employee>();
+        var employee = await employees.Query()
+            .FirstOrDefaultAsync(e => e.UserId == userId, cancellationToken);
+        if (employee is not null)
+        {
+            employee.IsActive = isActive;
+            employees.Update(employee);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+        }
     }
 
     private static (string First, string Last) SplitName(string fullName)

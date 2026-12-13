@@ -24,6 +24,7 @@ public sealed partial class PaymentsViewModel : ObservableObject
     [ObservableProperty] private FilterOption<int>? selectedReservationFilter;
 
     [ObservableProperty] private string search = string.Empty;
+    [ObservableProperty] private SortOption? selectedSortOption;
     [ObservableProperty] private int page = 1;
     [ObservableProperty] private int totalPages = 1;
     [ObservableProperty] private string status = string.Empty;
@@ -35,15 +36,30 @@ public sealed partial class PaymentsViewModel : ObservableObject
 
     public Array PaymentMethods { get; } = Enum.GetValues<PaymentMethod>();
 
+    public IReadOnlyList<SortOption> SortOptions { get; } = new[]
+    {
+        new SortOption("Plus récents", "created", true),
+        new SortOption("Montant (décroissant)", "amount", true),
+        new SortOption("Statut", "status"),
+        new SortOption("Moyen de paiement", "method"),
+        new SortOption("Date de paiement", "paid", true)
+    };
+
     public PaymentsViewModel(IPaymentService payments, IReservationService reservations)
     {
         _payments = payments;
         _reservations = reservations;
+        SelectedSortOption = SortOptions[0];
         _ = LoadReservationsAsync();
-        _ = LoadAsync();
     }
 
     partial void OnSearchChanged(string value)
+    {
+        Page = 1;
+        _ = LoadAsync();
+    }
+
+    partial void OnSelectedSortOptionChanged(SortOption? value)
     {
         Page = 1;
         _ = LoadAsync();
@@ -60,8 +76,8 @@ public sealed partial class PaymentsViewModel : ObservableObject
                     Page = Page,
                     PageSize = 20,
                     Search = Search,
-                    SortBy = "created",
-                    Descending = true
+                    SortBy = SelectedSortOption?.Key ?? "created",
+                    Descending = SelectedSortOption?.Descending ?? true
                 },
                 SelectedReservationFilter?.Value);
 

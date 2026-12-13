@@ -45,6 +45,7 @@ public partial class App : System.Windows.Application
         services.AddTransient<ReservationsViewModel>();
         services.AddTransient<PaymentsViewModel>();
         services.AddTransient<EmployeesViewModel>();
+        services.AddTransient<UsersViewModel>();
         services.AddTransient<AlertsViewModel>();
 
         Services = services.BuildServiceProvider();

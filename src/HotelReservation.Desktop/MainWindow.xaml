@@ -24,6 +24,8 @@
                 <Button Content="📅 Réservations" Command="{Binding ShowReservationsCommand}" Margin="0,0,0,6" Padding="10,8"/>
                 <Button Content="💳 Paiements" Command="{Binding ShowPaymentsCommand}" Margin="0,0,0,6" Padding="10,8"/>
                 <Button Content="🧑‍💼 Employés" Command="{Binding ShowEmployeesCommand}" Margin="0,0,0,6" Padding="10,8"/>
+                <Button Content="🔐 Utilisateurs" Command="{Binding ShowUsersCommand}" Margin="0,0,0,6" Padding="10,8"
+                        Visibility="{Binding IsAdmin, Converter={StaticResource BoolToVisibility}}"/>
                 <Button Content="🔔 Alertes" Command="{Binding ShowAlertsCommand}" Margin="0,0,0,6" Padding="10,8"/>
                 <Button Content="📤 Exporter clients" Command="{Binding ExportClientsCommand}" Margin="0,20,0,6" Padding="10,8"/>
                 <Button Content="📥 Importer clients" Command="{Binding ImportClientsCommand}" Margin="0,0,0,6" Padding="10,8"/>

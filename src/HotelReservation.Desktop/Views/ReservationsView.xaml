@@ -15,6 +15,9 @@
                          Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" ToolTip="Code, client ou chambre"/>
                 <ComboBox Width="150" Height="30" ItemsSource="{Binding StatusOptions}"
                           SelectedItem="{Binding SelectedStatusOption}" DisplayMemberPath="Label"/>
+                <ComboBox Width="150" Height="30" ItemsSource="{Binding SortOptions}"
+                          SelectedItem="{Binding SelectedSortOption}" DisplayMemberPath="Label"
+                          ToolTip="Trier la liste"/>
                 <DatePicker Width="130" Height="30" SelectedDate="{Binding FromFilter}" ToolTip="Arrivée à partir du"/>
                 <DatePicker Width="130" Height="30" SelectedDate="{Binding ToFilter}" ToolTip="Arrivée jusqu'au"/>
                 <Button Content="Filtrer" Command="{Binding RefreshCommand}" Style="{StaticResource SecondaryButton}"/>

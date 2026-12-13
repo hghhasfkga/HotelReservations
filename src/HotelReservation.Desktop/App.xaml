@@ -90,6 +90,9 @@
         <DataTemplate DataType="{x:Type vm:EmployeesViewModel}">
             <views:EmployeesView />
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:UsersViewModel}">
+            <views:UsersView />
+        </DataTemplate>
         <DataTemplate DataType="{x:Type vm:AlertsViewModel}">
             <views:AlertsView />
         </DataTemplate>

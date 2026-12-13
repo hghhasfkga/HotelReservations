@@ -15,6 +15,9 @@
                 <TextBox Width="220" Height="32" VerticalContentAlignment="Center" Padding="8,4"
                          Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}"
                          ToolTip="Rechercher par nom, e-mail ou téléphone"/>
+                <ComboBox Width="150" Height="32" ItemsSource="{Binding SortOptions}"
+                          SelectedItem="{Binding SelectedSortOption}" DisplayMemberPath="Label"
+                          ToolTip="Trier la liste"/>
                 <Button Content="Rechercher" Command="{Binding LoadCommand}" Style="{StaticResource SecondaryButton}"/>
                 <Button Content="Nouveau" Command="{Binding NewCommand}" Style="{StaticResource PrimaryButton}"/>
             </StackPanel>

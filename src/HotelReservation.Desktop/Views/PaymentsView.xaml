@@ -16,6 +16,9 @@
                          Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" ToolTip="Code ou référence"/>
                 <ComboBox Width="260" Height="30" ItemsSource="{Binding ReservationOptions}"
                           SelectedItem="{Binding SelectedReservationFilter}" DisplayMemberPath="Label"/>
+                <ComboBox Width="170" Height="30" ItemsSource="{Binding SortOptions}"
+                          SelectedItem="{Binding SelectedSortOption}" DisplayMemberPath="Label"
+                          ToolTip="Trier la liste"/>
                 <Button Content="Filtrer" Command="{Binding RefreshCommand}" Style="{StaticResource SecondaryButton}"/>
             </StackPanel>
         </DockPanel>

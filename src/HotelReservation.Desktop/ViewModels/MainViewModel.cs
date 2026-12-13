@@ -20,6 +20,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     public string WelcomeText => $"Connecté : {_session.UserName} ({string.Join(", ", _session.Roles)})";
 
+    public bool IsAdmin => _session.IsAdmin;
+
     public MainViewModel(IServiceProvider services, DesktopSession session, IDataExchangeService exchange)
     {
         _services = services;
@@ -34,6 +36,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [RelayCommand] private void ShowReservations() => Navigate<ReservationsViewModel>();
     [RelayCommand] private void ShowPayments() => Navigate<PaymentsViewModel>();
     [RelayCommand] private void ShowEmployees() => Navigate<EmployeesViewModel>();
+    [RelayCommand] private void ShowUsers() => Navigate<UsersViewModel>();
     [RelayCommand] private void ShowAlerts() => Navigate<AlertsViewModel>();
 
     [RelayCommand]
