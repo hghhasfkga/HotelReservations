@@ -82,11 +82,13 @@ static async Task HandleClientAsync(TcpClient client, string outputDirectory)
                 var fileName = $"{stamp}-{recipientPart}.eml";
                 var filePath = Path.Combine(outputDirectory, fileName);
 
-                var envelope = $"X-Capture-From: {from}{Environment.NewLine}X-Capture-To: {string.Join(", ", recipients)}{Environment.NewLine}";
-                await File.WriteAllTextAsync(filePath, envelope + message, Encoding.UTF8);
+                await File.WriteAllTextAsync(
+                    filePath,
+                    message,
+                    new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
 
                 await writer.WriteLineAsync("250 OK: message queued");
-                Console.WriteLine($"Captured: {filePath}");
+                Console.WriteLine($"Captured: {filePath} (from {from ?? "unknown"})");
                 from = null;
                 recipients.Clear();
             }
