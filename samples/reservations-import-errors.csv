@@ -1,0 +1,5 @@
+﻿Code,ClientEmail,RoomNumber,CheckIn,CheckOut,Guests,TotalAmount
+RES-ERR-001,inconnu@hotel.demo,101,2026-12-20,2026-12-22,2,1300.00
+RES-ERR-002,ahmed.benali@example.com,999,2026-12-20,2026-12-22,2,1300.00
+RES-ERR-003,ahmed.benali@example.com,101,date-invalide,2026-12-22,2,1300.00
+RES-ERR-004,ahmed.benali@example.com,101,2026-12-20,2026-12-22,2,1300.00

@@ -1,0 +1,4 @@
+﻿FirstName,LastName,Email,Phone,City
+Doublon,Test,ahmed.benali@example.com,0600000000,Casablanca
+Sans,Email,,0600000001,Casablanca
+Nouveau,Valide,nouveau.valide@hotel.demo,0600000002,Rabat

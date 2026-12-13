@@ -1,0 +1,5 @@
+﻿Code,ClientEmail,RoomNumber,CheckIn,CheckOut,Guests,TotalAmount
+RES-IMPORT-001,ahmed.benali@example.com,101,2026-12-20,2026-12-22,2,1300.00
+RES-IMPORT-002,sarah.idrissi@example.com,202,2026-12-21,2026-12-23,1,900.50
+RES-IMPORT-003,youssef.alami@example.com,301,2026-12-24,2026-12-27,3,2450.00
+RES-IMPORT-004,hamzaaitbouhou75@gmail.com,105,2026-12-26,2026-12-28,2,1300.00
