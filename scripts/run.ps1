@@ -1,4 +1,4 @@
-﻿param(
+param(
     [ValidateSet("build","web","desktop","smtp","all")]
     [string]$Action = "build"
 )

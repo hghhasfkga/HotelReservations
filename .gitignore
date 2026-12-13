@@ -33,3 +33,5 @@ packages/
 
 # PowerPoint temporary files
 ~$*.pptx
+
+docs

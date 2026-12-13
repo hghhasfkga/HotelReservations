@@ -1,4 +1,4 @@
-﻿# Hotel Reservation - Projet .NET complet
+# Hotel Reservation - Projet .NET complet
 
 Application de gestion hoteliere composee de :
 
