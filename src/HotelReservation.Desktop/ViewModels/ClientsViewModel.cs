@@ -4,6 +4,7 @@ using HotelReservation.Application.Common;
 using HotelReservation.Application.Dtos;
 using HotelReservation.Application.Interfaces;
 using HotelReservation.Desktop.Models;
+using HotelReservation.Desktop.Services;
 using System.Collections.ObjectModel;
 using System.Windows;
 
@@ -12,6 +13,8 @@ namespace HotelReservation.Desktop.ViewModels;
 public sealed partial class ClientsViewModel : ObservableObject
 {
     private readonly IClientService _clients;
+    private readonly AsyncGate _gate = new();
+    private CancellationTokenSource? _searchCts;
 
     [ObservableProperty] private ObservableCollection<ClientDto> clients = new();
     [ObservableProperty] private ClientDto? selectedClient;
@@ -48,7 +51,24 @@ public sealed partial class ClientsViewModel : ObservableObject
     partial void OnSearchChanged(string value)
     {
         Page = 1;
-        _ = LoadAsync();
+        _searchCts?.Cancel();
+        _searchCts?.Dispose();
+        _searchCts = new CancellationTokenSource();
+        var token = _searchCts.Token;
+        _ = DebouncedSearchAsync(token);
+    }
+
+    private async Task DebouncedSearchAsync(CancellationToken token)
+    {
+        try
+        {
+            await Task.Delay(300, token);
+            await LoadAsync();
+        }
+        catch (OperationCanceledException)
+        {
+            // Une nouvelle frappe a relancé la recherche.
+        }
     }
 
     partial void OnSelectedSortOptionChanged(SortOption? value)
@@ -58,7 +78,9 @@ public sealed partial class ClientsViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task LoadAsync()
+    private Task LoadAsync() => _gate.RunAsync(LoadCoreAsync);
+
+    private async Task LoadCoreAsync()
     {
         try
         {
@@ -110,7 +132,9 @@ public sealed partial class ClientsViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task SaveAsync()
+    private Task SaveAsync() => _gate.RunAsync(SaveCoreAsync);
+
+    private async Task SaveCoreAsync()
     {
         try
         {
@@ -148,7 +172,7 @@ public sealed partial class ClientsViewModel : ObservableObject
             }
 
             New();
-            await LoadAsync();
+            await LoadCoreAsync();
         }
         catch (Exception exception)
         {
@@ -158,7 +182,9 @@ public sealed partial class ClientsViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task DeleteAsync()
+    private Task DeleteAsync() => _gate.RunAsync(DeleteCoreAsync);
+
+    private async Task DeleteCoreAsync()
     {
         if (SelectedClient is null ||
             MessageBox.Show($"Supprimer {SelectedClient.FullName} ?", "Clients", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
@@ -170,7 +196,7 @@ public sealed partial class ClientsViewModel : ObservableObject
         {
             await _clients.DeleteAsync(SelectedClient.Id);
             Status = "Client supprimé.";
-            await LoadAsync();
+            await LoadCoreAsync();
         }
         catch (Exception exception)
         {

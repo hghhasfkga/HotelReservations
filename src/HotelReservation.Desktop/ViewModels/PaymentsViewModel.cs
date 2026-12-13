@@ -4,6 +4,7 @@ using HotelReservation.Application.Common;
 using HotelReservation.Application.Dtos;
 using HotelReservation.Application.Interfaces;
 using HotelReservation.Desktop.Models;
+using HotelReservation.Desktop.Services;
 using HotelReservation.Domain.Enums;
 using System.Collections.ObjectModel;
 using System.Windows;
@@ -14,6 +15,8 @@ public sealed partial class PaymentsViewModel : ObservableObject
 {
     private readonly IPaymentService _payments;
     private readonly IReservationService _reservations;
+    private readonly AsyncGate _gate = new();
+    private CancellationTokenSource? _searchCts;
 
     [ObservableProperty] private ObservableCollection<PaymentDto> payments = new();
     [ObservableProperty] private ObservableCollection<ReservationDto> reservations = new();
@@ -49,14 +52,37 @@ public sealed partial class PaymentsViewModel : ObservableObject
     {
         _payments = payments;
         _reservations = reservations;
-        SelectedSortOption = SortOptions[0];
-        _ = LoadReservationsAsync();
+        selectedSortOption = SortOptions[0];
+        _ = InitializeAsync();
+    }
+
+    private async Task InitializeAsync()
+    {
+        await LoadReservationsAsync();
+        await LoadAsync();
     }
 
     partial void OnSearchChanged(string value)
     {
         Page = 1;
-        _ = LoadAsync();
+        _searchCts?.Cancel();
+        _searchCts?.Dispose();
+        _searchCts = new CancellationTokenSource();
+        var token = _searchCts.Token;
+        _ = DebouncedSearchAsync(token);
+    }
+
+    private async Task DebouncedSearchAsync(CancellationToken token)
+    {
+        try
+        {
+            await Task.Delay(300, token);
+            await LoadAsync();
+        }
+        catch (OperationCanceledException)
+        {
+            // Une nouvelle frappe a relancé la recherche.
+        }
     }
 
     partial void OnSelectedSortOptionChanged(SortOption? value)
@@ -66,7 +92,9 @@ public sealed partial class PaymentsViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task LoadAsync()
+    private Task LoadAsync() => _gate.RunAsync(LoadCoreAsync);
+
+    private async Task LoadCoreAsync()
     {
         try
         {
@@ -106,7 +134,9 @@ public sealed partial class PaymentsViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task CreateAsync()
+    private Task CreateAsync() => _gate.RunAsync(CreateCoreAsync);
+
+    private async Task CreateCoreAsync()
     {
         if (SelectedReservation is null || Amount <= 0)
         {
@@ -124,7 +154,7 @@ public sealed partial class PaymentsViewModel : ObservableObject
                 string.IsNullOrWhiteSpace(PaymentNotes) ? null : PaymentNotes.Trim()));
 
             NewPayment();
-            await LoadAsync();
+            await LoadCoreAsync();
             Status = "Paiement créé.";
         }
         catch (Exception exception)
@@ -134,7 +164,9 @@ public sealed partial class PaymentsViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task MarkAsPaidAsync()
+    private Task MarkAsPaidAsync() => _gate.RunAsync(MarkAsPaidCoreAsync);
+
+    private async Task MarkAsPaidCoreAsync()
     {
         if (SelectedPayment is null)
         {
@@ -147,7 +179,7 @@ public sealed partial class PaymentsViewModel : ObservableObject
                 ? SelectedPayment.TransactionReference
                 : TransactionReference.Trim();
             await _payments.MarkAsPaidAsync(SelectedPayment.Id, reference);
-            await LoadAsync();
+            await LoadCoreAsync();
             Status = "Paiement marqué comme payé.";
         }
         catch (Exception exception)
@@ -157,7 +189,9 @@ public sealed partial class PaymentsViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task RefundAsync()
+    private Task RefundAsync() => _gate.RunAsync(RefundCoreAsync);
+
+    private async Task RefundCoreAsync()
     {
         if (SelectedPayment is null ||
             MessageBox.Show($"Rembourser le paiement {SelectedPayment.Id} ?", "Paiements",
@@ -169,7 +203,7 @@ public sealed partial class PaymentsViewModel : ObservableObject
         try
         {
             await _payments.RefundAsync(SelectedPayment.Id);
-            await LoadAsync();
+            await LoadCoreAsync();
             Status = "Paiement remboursé.";
         }
         catch (Exception exception)
@@ -179,7 +213,9 @@ public sealed partial class PaymentsViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task DeleteAsync()
+    private Task DeleteAsync() => _gate.RunAsync(DeleteCoreAsync);
+
+    private async Task DeleteCoreAsync()
     {
         if (SelectedPayment is null ||
             MessageBox.Show($"Supprimer le paiement {SelectedPayment.Id} ?", "Paiements",
@@ -191,7 +227,7 @@ public sealed partial class PaymentsViewModel : ObservableObject
         try
         {
             await _payments.DeleteAsync(SelectedPayment.Id);
-            await LoadAsync();
+            await LoadCoreAsync();
             Status = "Paiement supprimé.";
         }
         catch (Exception exception)
@@ -220,7 +256,9 @@ public sealed partial class PaymentsViewModel : ObservableObject
         }
     }
 
-    private async Task LoadReservationsAsync()
+    private Task LoadReservationsAsync() => _gate.RunAsync(LoadReservationsCoreAsync);
+
+    private async Task LoadReservationsCoreAsync()
     {
         try
         {

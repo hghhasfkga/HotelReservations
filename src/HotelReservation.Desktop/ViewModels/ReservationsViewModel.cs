@@ -20,6 +20,8 @@ public sealed partial class ReservationsViewModel : ObservableObject
     private readonly IDataExchangeService _exchange;
     private readonly IEmailService _emails;
     private readonly DesktopSession _session;
+    private readonly AsyncGate _gate = new();
+    private CancellationTokenSource? _searchCts;
 
     [ObservableProperty] private ObservableCollection<ReservationDto> reservations = new();
     [ObservableProperty] private ObservableCollection<ClientDto> clients = new();
@@ -75,7 +77,28 @@ public sealed partial class ReservationsViewModel : ObservableObject
         SelectedSortOption = SortOptions[0];
     }
 
-    partial void OnSearchChanged(string value) => ResetAndLoad();
+    partial void OnSearchChanged(string value)
+    {
+        Page = 1;
+        _searchCts?.Cancel();
+        _searchCts?.Dispose();
+        _searchCts = new CancellationTokenSource();
+        var token = _searchCts.Token;
+        _ = DebouncedSearchAsync(token);
+    }
+
+    private async Task DebouncedSearchAsync(CancellationToken token)
+    {
+        try
+        {
+            await Task.Delay(300, token);
+            await LoadAsync();
+        }
+        catch (OperationCanceledException)
+        {
+            // Une nouvelle frappe a relancé la recherche.
+        }
+    }
 
     partial void OnSelectedSortOptionChanged(SortOption? value) => ResetAndLoad();
 
@@ -86,7 +109,9 @@ public sealed partial class ReservationsViewModel : ObservableObject
     partial void OnSelectedStatusOptionChanged(FilterOption<ReservationStatus>? value) => ResetAndLoad();
 
     [RelayCommand]
-    private async Task LoadAsync()
+    private Task LoadAsync() => _gate.RunAsync(LoadCoreAsync);
+
+    private async Task LoadCoreAsync()
     {
         try
         {
@@ -135,7 +160,9 @@ public sealed partial class ReservationsViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task SearchAvailabilityAsync()
+    private Task SearchAvailabilityAsync() => _gate.RunAsync(SearchAvailabilityCoreAsync);
+
+    private async Task SearchAvailabilityCoreAsync()
     {
         try
         {
@@ -151,7 +178,9 @@ public sealed partial class ReservationsViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task CreateAsync()
+    private Task CreateAsync() => _gate.RunAsync(CreateCoreAsync);
+
+    private async Task CreateCoreAsync()
     {
         if (SelectedClient is null || SelectedAvailableRoom is null)
         {
@@ -173,7 +202,7 @@ public sealed partial class ReservationsViewModel : ObservableObject
 
             Status = $"Réservation {created.Code} créée.";
             NewReservation();
-            await LoadAsync();
+            await LoadCoreAsync();
             SelectedReservation = Reservations.FirstOrDefault(x => x.Id == created.Id);
             await LoadDetailsAsync(created.Id);
         }
@@ -184,7 +213,9 @@ public sealed partial class ReservationsViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task OpenDetailsAsync()
+    private Task OpenDetailsAsync() => _gate.RunAsync(OpenDetailsCoreAsync);
+
+    private async Task OpenDetailsCoreAsync()
     {
         if (SelectedReservation is null)
         {
@@ -227,7 +258,9 @@ public sealed partial class ReservationsViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task DeleteAsync()
+    private Task DeleteAsync() => _gate.RunAsync(DeleteCoreAsync);
+
+    private async Task DeleteCoreAsync()
     {
         if (SelectedReservation is null ||
             MessageBox.Show($"Supprimer définitivement la réservation {SelectedReservation.Code} ?", "Réservations",
@@ -245,7 +278,7 @@ public sealed partial class ReservationsViewModel : ObservableObject
                 Details = null;
                 QrImage = null;
             }
-            await LoadAsync();
+            await LoadCoreAsync();
             Status = "Réservation supprimée.";
         }
         catch (Exception exception)
@@ -255,7 +288,9 @@ public sealed partial class ReservationsViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task SavePdfAsync()
+    private Task SavePdfAsync() => _gate.RunAsync(SavePdfCoreAsync);
+
+    private async Task SavePdfCoreAsync()
     {
         if (SelectedReservation is null)
         {
@@ -282,7 +317,9 @@ public sealed partial class ReservationsViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task SaveQrAsync()
+    private Task SaveQrAsync() => _gate.RunAsync(SaveQrCoreAsync);
+
+    private async Task SaveQrCoreAsync()
     {
         if (SelectedReservation is null)
         {
@@ -309,7 +346,9 @@ public sealed partial class ReservationsViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task SendEmailAsync()
+    private Task SendEmailAsync() => _gate.RunAsync(SendEmailCoreAsync);
+
+    private async Task SendEmailCoreAsync()
     {
         if (SelectedReservation is null)
         {
@@ -340,7 +379,9 @@ public sealed partial class ReservationsViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task ExportAsync()
+    private Task ExportAsync() => _gate.RunAsync(ExportCoreAsync);
+
+    private async Task ExportCoreAsync()
     {
         try
         {
@@ -364,7 +405,9 @@ public sealed partial class ReservationsViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task ImportAsync()
+    private Task ImportAsync() => _gate.RunAsync(ImportCoreAsync);
+
+    private async Task ImportCoreAsync()
     {
         try
         {
@@ -379,7 +422,7 @@ public sealed partial class ReservationsViewModel : ObservableObject
                 : FileFormat.Excel;
             await using var stream = File.OpenRead(path);
             var count = await _exchange.ImportReservationsAsync(stream, format);
-            await LoadAsync();
+            await LoadCoreAsync();
             Status = $"{count} réservation(s) importée(s).";
         }
         catch (Exception exception)
@@ -389,12 +432,14 @@ public sealed partial class ReservationsViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task MarkExpiredAsync()
+    private Task MarkExpiredAsync() => _gate.RunAsync(MarkExpiredCoreAsync);
+
+    private async Task MarkExpiredCoreAsync()
     {
         try
         {
             var count = await _reservations.MarkExpiredPendingAsync();
-            await LoadAsync();
+            await LoadCoreAsync();
             Status = $"{count} réservation(s) expirée(s) annulée(s).";
         }
         catch (Exception exception)
@@ -446,7 +491,10 @@ public sealed partial class ReservationsViewModel : ObservableObject
         }
     }
 
-    private async Task ChangeStatusAsync(Func<int, Task<ReservationDto>> operation, string successMessage)
+    private Task ChangeStatusAsync(Func<int, Task<ReservationDto>> operation, string successMessage)
+        => _gate.RunAsync(() => ChangeStatusCoreAsync(operation, successMessage));
+
+    private async Task ChangeStatusCoreAsync(Func<int, Task<ReservationDto>> operation, string successMessage)
     {
         if (SelectedReservation is null)
         {
@@ -457,7 +505,7 @@ public sealed partial class ReservationsViewModel : ObservableObject
         {
             var id = SelectedReservation.Id;
             await operation(id);
-            await LoadAsync();
+            await LoadCoreAsync();
             SelectedReservation = Reservations.FirstOrDefault(x => x.Id == id);
             if (SelectedReservation is not null)
             {

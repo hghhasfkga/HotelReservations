@@ -13,6 +13,8 @@ namespace HotelReservation.Desktop.ViewModels;
 public sealed partial class RoomsViewModel : ObservableObject
 {
     private readonly IRoomService _rooms;
+    private readonly AsyncGate _gate = new();
+    private CancellationTokenSource? _searchCts;
 
     [ObservableProperty] private ObservableCollection<RoomTypeDto> roomTypes = new();
     [ObservableProperty] private ObservableCollection<RoomDto> rooms = new();
@@ -72,7 +74,24 @@ public sealed partial class RoomsViewModel : ObservableObject
     partial void OnSearchChanged(string value)
     {
         Page = 1;
-        _ = LoadAsync();
+        _searchCts?.Cancel();
+        _searchCts?.Dispose();
+        _searchCts = new CancellationTokenSource();
+        var token = _searchCts.Token;
+        _ = DebouncedSearchAsync(token);
+    }
+
+    private async Task DebouncedSearchAsync(CancellationToken token)
+    {
+        try
+        {
+            await Task.Delay(300, token);
+            await LoadAsync();
+        }
+        catch (OperationCanceledException)
+        {
+            // Une nouvelle frappe a relancé la recherche.
+        }
     }
 
     partial void OnSelectedRoomTypeChanged(RoomTypeDto? value) => _ = LoadTypeDetailsAsync(value);
@@ -94,7 +113,9 @@ public sealed partial class RoomsViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task LoadAsync()
+    private Task LoadAsync() => _gate.RunAsync(LoadCoreAsync);
+
+    private async Task LoadCoreAsync()
     {
         try
         {
@@ -158,7 +179,9 @@ public sealed partial class RoomsViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task SaveTypeAsync()
+    private Task SaveTypeAsync() => _gate.RunAsync(SaveTypeCoreAsync);
+
+    private async Task SaveTypeCoreAsync()
     {
         if (string.IsNullOrWhiteSpace(TypeName))
         {
@@ -179,14 +202,14 @@ public sealed partial class RoomsViewModel : ObservableObject
             if (EditingTypeId == 0)
             {
                 var created = await _rooms.CreateRoomTypeAsync(request);
-                await LoadAsync();
+                await LoadCoreAsync();
                 SelectedRoomType = RoomTypes.FirstOrDefault(x => x.Id == created.Id);
                 Status = "Type de chambre créé.";
             }
             else
             {
                 await _rooms.UpdateRoomTypeAsync(EditingTypeId, request);
-                await LoadAsync();
+                await LoadCoreAsync();
                 Status = "Type de chambre mis à jour.";
             }
 
@@ -199,7 +222,9 @@ public sealed partial class RoomsViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task DeleteTypeAsync()
+    private Task DeleteTypeAsync() => _gate.RunAsync(DeleteTypeCoreAsync);
+
+    private async Task DeleteTypeCoreAsync()
     {
         if (SelectedRoomType is null ||
             MessageBox.Show($"Supprimer le type « {SelectedRoomType.Name} » ?", "Chambres & tarifs",
@@ -212,7 +237,7 @@ public sealed partial class RoomsViewModel : ObservableObject
         {
             await _rooms.DeleteRoomTypeAsync(SelectedRoomType.Id);
             NewType();
-            await LoadAsync();
+            await LoadCoreAsync();
             Status = "Type de chambre supprimé.";
         }
         catch (Exception exception)
@@ -235,7 +260,9 @@ public sealed partial class RoomsViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task SaveRoomAsync()
+    private Task SaveRoomAsync() => _gate.RunAsync(SaveRoomCoreAsync);
+
+    private async Task SaveRoomCoreAsync()
     {
         if (string.IsNullOrWhiteSpace(RoomNumber) || SelectedFormRoomType is null)
         {
@@ -274,7 +301,9 @@ public sealed partial class RoomsViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task DeleteRoomAsync()
+    private Task DeleteRoomAsync() => _gate.RunAsync(DeleteRoomCoreAsync);
+
+    private async Task DeleteRoomCoreAsync()
     {
         if (SelectedRoom is null ||
             MessageBox.Show($"Supprimer la chambre {SelectedRoom.Number} ?", "Chambres & tarifs",
@@ -310,7 +339,9 @@ public sealed partial class RoomsViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task AddImageAsync()
+    private Task AddImageAsync() => _gate.RunAsync(AddImageCoreAsync);
+
+    private async Task AddImageCoreAsync()
     {
         if (SelectedRoomType is null || string.IsNullOrWhiteSpace(ImageFileName))
         {
@@ -331,7 +362,7 @@ public sealed partial class RoomsViewModel : ObservableObject
             ImageUrl = null;
             ImageCaption = null;
             ImageIsPrimary = false;
-            await LoadTypeDetailsAsync(SelectedRoomType);
+            await LoadTypeDetailsCoreAsync(SelectedRoomType);
             Status = "Image ajoutée.";
         }
         catch (Exception exception)
@@ -341,7 +372,9 @@ public sealed partial class RoomsViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task DeleteImageAsync()
+    private Task DeleteImageAsync() => _gate.RunAsync(DeleteImageCoreAsync);
+
+    private async Task DeleteImageCoreAsync()
     {
         if (SelectedImage is null)
         {
@@ -353,7 +386,7 @@ public sealed partial class RoomsViewModel : ObservableObject
             await _rooms.DeleteImageAsync(SelectedImage.Id);
             if (SelectedRoomType is not null)
             {
-                await LoadTypeDetailsAsync(SelectedRoomType);
+                await LoadTypeDetailsCoreAsync(SelectedRoomType);
             }
             Status = "Image supprimée.";
         }
@@ -364,7 +397,9 @@ public sealed partial class RoomsViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task AddRateAsync()
+    private Task AddRateAsync() => _gate.RunAsync(AddRateCoreAsync);
+
+    private async Task AddRateCoreAsync()
     {
         if (SelectedRoomType is null || string.IsNullOrWhiteSpace(RateName))
         {
@@ -385,7 +420,7 @@ public sealed partial class RoomsViewModel : ObservableObject
             RatePrice = 0;
             if (SelectedRoomType is not null)
             {
-                await LoadTypeDetailsAsync(SelectedRoomType);
+                await LoadTypeDetailsCoreAsync(SelectedRoomType);
             }
             Status = "Tarif saisonnier ajouté.";
         }
@@ -396,7 +431,9 @@ public sealed partial class RoomsViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task DeleteRateAsync()
+    private Task DeleteRateAsync() => _gate.RunAsync(DeleteRateCoreAsync);
+
+    private async Task DeleteRateCoreAsync()
     {
         if (SelectedRate is null)
         {
@@ -408,7 +445,7 @@ public sealed partial class RoomsViewModel : ObservableObject
             await _rooms.DeleteRateAsync(SelectedRate.Id);
             if (SelectedRoomType is not null)
             {
-                await LoadTypeDetailsAsync(SelectedRoomType);
+                await LoadTypeDetailsCoreAsync(SelectedRoomType);
             }
             Status = "Tarif supprimé.";
         }
@@ -419,7 +456,9 @@ public sealed partial class RoomsViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task SearchAvailabilityAsync()
+    private Task SearchAvailabilityAsync() => _gate.RunAsync(SearchAvailabilityCoreAsync);
+
+    private async Task SearchAvailabilityCoreAsync()
     {
         try
         {
@@ -468,7 +507,9 @@ public sealed partial class RoomsViewModel : ObservableObject
         Rooms = new ObservableCollection<RoomDto>(result.Items);
     }
 
-    private async Task LoadTypeDetailsAsync(RoomTypeDto? value)
+    private Task LoadTypeDetailsAsync(RoomTypeDto? value) => _gate.RunAsync(() => LoadTypeDetailsCoreAsync(value));
+
+    private async Task LoadTypeDetailsCoreAsync(RoomTypeDto? value)
     {
         Images = new ObservableCollection<RoomImageDto>();
         Rates = new ObservableCollection<SeasonalRateDto>();
