@@ -30,10 +30,12 @@ public sealed class ClientService : IClientService
     };
 
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IAuthService _auth;
 
-    public ClientService(IUnitOfWork unitOfWork)
+    public ClientService(IUnitOfWork unitOfWork, IAuthService auth)
     {
         _unitOfWork = unitOfWork;
+        _auth = auth;
     }
 
     public async Task<PagedResult<ClientDto>> GetAllAsync(PagedQuery query, CancellationToken cancellationToken = default)
@@ -63,7 +65,7 @@ public sealed class ClientService : IClientService
             .Select(Project)
             .FirstOrDefaultAsync(cancellationToken);
 
-    public async Task<ClientDto> CreateAsync(CreateClientRequest request, CancellationToken cancellationToken = default)
+    public async Task<ClientCreationResult> CreateAsync(CreateClientRequest request, CancellationToken cancellationToken = default)
     {
         await EnsureEmailIsUniqueAsync(request.Email, null, cancellationToken);
 
@@ -82,7 +84,26 @@ public sealed class ClientService : IClientService
         await repository.AddAsync(client, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return Map(client);
+        if (!request.CreateWebAccount)
+        {
+            return new ClientCreationResult(Map(client), false, null, null);
+        }
+
+        var account = await _auth.CreateClientAccountAsync(new CreateClientAccountRequest(
+            client.Id,
+            client.FirstName + " " + client.LastName,
+            client.Email,
+            client.Phone,
+            request.Password), cancellationToken);
+
+        if (!account.Succeeded)
+        {
+            repository.Remove(client);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+            throw new AppException(account.Error ?? "Impossible de creer le compte web du client.");
+        }
+
+        return new ClientCreationResult(Map(client), true, account.Email, account.Password);
     }
 
     public async Task UpdateAsync(int id, UpdateClientRequest request, CancellationToken cancellationToken = default)
@@ -115,6 +136,8 @@ public sealed class ClientService : IClientService
         {
             throw new AppException("Impossible de supprimer ce client : des réservations lui sont associées.");
         }
+
+        await _auth.DeleteClientAccountAsync(id, cancellationToken);
 
         repository.Remove(client);
         await _unitOfWork.SaveChangesAsync(cancellationToken);

@@ -21,7 +21,15 @@ public record CreateClientRequest(
     string Phone,
     string? IdentityNumber,
     string? Address,
-    string? City);
+    string? City,
+    bool CreateWebAccount = true,
+    string? Password = null);
+
+public record ClientCreationResult(
+    ClientDto Client,
+    bool AccountCreated,
+    string? AccountEmail,
+    string? AccountPassword);
 
 public record UpdateClientRequest(
     string FirstName,

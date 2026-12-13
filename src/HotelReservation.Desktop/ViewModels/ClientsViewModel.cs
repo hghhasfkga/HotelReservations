@@ -28,6 +28,8 @@ public sealed partial class ClientsViewModel : ObservableObject
     [ObservableProperty] private string identityNumber = string.Empty;
     [ObservableProperty] private string address = string.Empty;
     [ObservableProperty] private string city = string.Empty;
+    [ObservableProperty] private bool createWebAccount = true;
+    [ObservableProperty] private string password = string.Empty;
 
     public IReadOnlyList<SortOption> SortOptions { get; } = new[]
     {
@@ -94,6 +96,8 @@ public sealed partial class ClientsViewModel : ObservableObject
         IdentityNumber = SelectedClient.IdentityNumber ?? string.Empty;
         Address = SelectedClient.Address ?? string.Empty;
         City = SelectedClient.City ?? string.Empty;
+        CreateWebAccount = false;
+        Password = string.Empty;
     }
 
     [RelayCommand]
@@ -101,6 +105,8 @@ public sealed partial class ClientsViewModel : ObservableObject
     {
         EditingId = 0;
         FirstName = LastName = Email = Phone = IdentityNumber = Address = City = string.Empty;
+        CreateWebAccount = true;
+        Password = string.Empty;
     }
 
     [RelayCommand]
@@ -110,8 +116,30 @@ public sealed partial class ClientsViewModel : ObservableObject
         {
             if (EditingId == 0)
             {
-                await _clients.CreateAsync(new CreateClientRequest(FirstName, LastName, Email, Phone, IdentityNumber, Address, City));
-                Status = "Client créé.";
+                var result = await _clients.CreateAsync(new CreateClientRequest(
+                    FirstName,
+                    LastName,
+                    Email,
+                    Phone,
+                    IdentityNumber,
+                    Address,
+                    City,
+                    CreateWebAccount,
+                    string.IsNullOrWhiteSpace(Password) ? null : Password));
+
+                if (result.AccountCreated)
+                {
+                    Status = $"Client créé. Compte web : {result.AccountEmail} / {result.AccountPassword}";
+                    MessageBox.Show(
+                        $"Client créé.\n\nCompte web :\nE-mail : {result.AccountEmail}\nMot de passe : {result.AccountPassword}\n\nCommuniquez ces identifiants au client.",
+                        "Compte client créé",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Information);
+                }
+                else
+                {
+                    Status = "Client créé (sans compte web).";
+                }
             }
             else
             {

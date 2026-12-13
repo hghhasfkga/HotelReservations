@@ -5,6 +5,7 @@ using HotelReservation.Domain.Entities;
 using HotelReservation.Domain.Enums;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Cryptography;
 
 namespace HotelReservation.Application.Services;
 
@@ -88,6 +89,69 @@ public sealed class AuthService : IAuthService
             user.Email!,
             user.FullName,
             new[] { nameof(UserRole.Client) });
+    }
+
+    public async Task<ClientAccountResult> CreateClientAccountAsync(
+        CreateClientAccountRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var email = request.Email.Trim();
+        if (await _userManager.FindByEmailAsync(email) is not null)
+        {
+            return ClientAccountResult.Failure("Un compte avec cet email existe deja.");
+        }
+
+        var password = string.IsNullOrWhiteSpace(request.Password)
+            ? GeneratePassword()
+            : request.Password;
+
+        var user = new ApplicationUser
+        {
+            UserName = email,
+            Email = email,
+            FullName = request.FullName.Trim(),
+            PhoneNumber = request.Phone,
+            ClientId = request.ClientId,
+            EmailConfirmed = true
+        };
+
+        var result = await _userManager.CreateAsync(user, password);
+        if (!result.Succeeded)
+        {
+            return ClientAccountResult.Failure(string.Join(" ", result.Errors.Select(e => e.Description)));
+        }
+
+        var roleResult = await _userManager.AddToRoleAsync(user, nameof(UserRole.Client));
+        if (!roleResult.Succeeded)
+        {
+            await _userManager.DeleteAsync(user);
+            return ClientAccountResult.Failure(string.Join(" ", roleResult.Errors.Select(e => e.Description)));
+        }
+
+        return new ClientAccountResult(true, null, email, password);
+    }
+
+    public async Task DeleteClientAccountAsync(int clientId, CancellationToken cancellationToken = default)
+    {
+        var user = await _userManager.Users
+            .FirstOrDefaultAsync(u => u.ClientId == clientId, cancellationToken);
+
+        if (user is not null)
+        {
+            await _userManager.DeleteAsync(user);
+        }
+    }
+
+    private static string GeneratePassword()
+    {
+        const string chars = "abcdefghjkmnpqrstuvwxyz23456789";
+        var suffix = new char[6];
+        for (var i = 0; i < suffix.Length; i++)
+        {
+            suffix[i] = chars[RandomNumberGenerator.GetInt32(chars.Length)];
+        }
+
+        return "cA1@" + new string(suffix);
     }
 
     public async Task<IReadOnlyList<UserAccountDto>> GetStaffUsersAsync(CancellationToken cancellationToken = default)

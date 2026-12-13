@@ -11,6 +11,23 @@ public record CreateStaffUserRequest(
     string Role,
     int? EmployeeId = null);
 
+public record CreateClientAccountRequest(
+    int ClientId,
+    string FullName,
+    string Email,
+    string? Phone,
+    string? Password);
+
+public record ClientAccountResult(
+    bool Succeeded,
+    string? Error,
+    string Email,
+    string Password)
+{
+    public static ClientAccountResult Failure(string error)
+        => new(false, error, string.Empty, string.Empty);
+}
+
 public record UserAccountDto(
     int Id,
     string Email,

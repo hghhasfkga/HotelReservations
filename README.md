@@ -116,6 +116,7 @@ Ecrans disponibles : tableau de bord, clients, chambres & tarifs, reservations, 
 - connexion avec roles ;
 - tableau de bord (reservations, clients, chambres, revenus, alertes) ;
 - CRUD clients, employes, types de chambres, chambres, images, tarifs saisonniers ;
+- creation automatique d'un compte web Identity (role Client) lors de la creation d'un client, avec mot de passe genere ou saisi ; option pour ne pas creer de compte ;
 - gestion des comptes du personnel (creation, roles Admin/Manager/Receptionniste, activation/desactivation, liaison a un employe) ;
 - recherche, filtrage, tri et pagination ;
 - recherche de disponibilite ;

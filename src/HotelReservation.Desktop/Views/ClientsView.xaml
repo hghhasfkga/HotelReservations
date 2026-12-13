@@ -93,9 +93,17 @@
                         <TextBox Text="{Binding City, UpdateSourceTrigger=PropertyChanged}" Height="30"
                                  VerticalContentAlignment="Center"/>
                     </StackPanel>
+                    <StackPanel Grid.Row="1" Grid.Column="3">
+                        <TextBlock Text="Mot de passe web (vide = généré)" Foreground="#64748B" FontSize="12"/>
+                        <TextBox Text="{Binding Password, UpdateSourceTrigger=PropertyChanged}" Height="30"
+                                 VerticalContentAlignment="Center"
+                                 ToolTip="Laissez vide pour générer un mot de passe automatiquement"/>
+                    </StackPanel>
                 </Grid>
 
                 <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,12,0,0">
+                    <CheckBox Content="Créer le compte web du client" IsChecked="{Binding CreateWebAccount}"
+                              VerticalAlignment="Center" Margin="0,0,12,0"/>
                     <Button Content="Enregistrer" Command="{Binding SaveCommand}" Style="{StaticResource PrimaryButton}"/>
                     <Button Content="Modifier la sélection" Command="{Binding EditCommand}" Style="{StaticResource SecondaryButton}"/>
                     <Button Content="Supprimer" Command="{Binding DeleteCommand}" Style="{StaticResource DangerButton}"/>
